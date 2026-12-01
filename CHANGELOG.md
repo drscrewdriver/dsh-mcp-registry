@@ -1,4 +1,16 @@
 # CHANGELOG — dsh-mcp-registry
+## 0.3.25 (2026-12-01)
+
+**修复：接管家族设置节时 priority 落在错误档位（owner 档 0 而非兜底档 50）。**
+
+本插件是 `family-rank` 表里 rank 8 的最后兜底宿主，但注册 `settings.section`（id `dsh-family`）时未写
+`priority`，取宿主缺省值 0 —— 正牌 owner（dsh-thinking-levels）专用档位。同档竞争时宿主直接抛
+「already has an entry at priority 0」，而不是被 owner 按「同 cell 最低者渲染」遮蔽；与其余四个通用
+兜底宿主的 50 档不一致。现补 `priority: 50`。
+
+权重表见 <https://github.com/drscrewdriver/dsh-family-rank>。另：`package-lock.json` 内版本号仍停在
+0.3.16（历史遗留，非本次引入），不影响发布，后续 `npm install` 会自行刷新。
+
 ## 0.3.22 (2026-11-26)
 
 **设置卡底栏 Star 快车道：★ 直接打开仓库页（不再只静默收起），隐藏独立成 ×。**
