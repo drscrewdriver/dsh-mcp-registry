@@ -1011,6 +1011,11 @@ function apply(ctx: any): void {
           name: 'settings.section',
           id: FAMILY_SECTION_ID,
           order: 40,
+          // Fallback-host bucket (50): must be greater than every real owner's rank
+          // (TL unset=0, guard=10) so an owner that shows up shadows this row instead
+          // of throwing on the same-priority cell. Same bucket as the other generic
+          // family hosts (brief-sidebar / browser-cdp / tidy-display / manage-session).
+          priority: 50,
           // The fallback host keeps the family surface IN ITS ORIGINAL PLACE:
           // the section keeps the family title (起子插件设置), not our plugin
           // name — same semantic as dsh-session-steward's family.title.
