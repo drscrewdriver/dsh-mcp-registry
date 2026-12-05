@@ -1,5 +1,9 @@
 # dsh-mcp-registry
 
+<p align="center" dir="auto">
+  <a href="https://dshfind.com/zh/plugins/drscrewdriver/dsh-mcp-registry?ref=badge" rel="nofollow"><img src="https://raw.githubusercontent.com/drscrewdriver/dsh-mcp-registry/HEAD/assets/dshfind-card.svg" alt="dshfind - dsh-mcp-registry" data-canonical-src="https://dshfind.com/api/badge/drscrewdriver/dsh-mcp-registry" style="max-width: 100%;"></a>
+</p>
+
 DSH 插件：**MCP 连接器受治理注册表**。借鉴 [dsh-mcp-connector](https://github.com/duhu2000/dsh-mcp-connector)、[dsh-mcp-panel](https://github.com/PerryLink/dsh-mcp-panel) 的职责边界设计，吸收 openhanako `core/mcp` 的授权模型与已知 bug 教训。
 
 语言：[中文](./README.md) · [Português](./README.pt.md)
