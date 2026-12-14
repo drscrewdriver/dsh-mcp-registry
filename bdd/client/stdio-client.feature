@@ -5,7 +5,7 @@
 # @bdd-anchor: buildWin32CmdLine
 # @bdd-anchor: ResolvedWin32Command
 # @bdd-anchor: resolveWin32PathCommand
-# @bdd-hash: 4d9cba91f7aa
+# @bdd-hash: 565e5b290254
 
 Feature: client/stdio-client
   作为本仓维护者

@@ -1,7 +1,7 @@
 # @bdd-source: src/surface/command.ts
 # @bdd-anchor: McpRegDeps
 # @bdd-anchor: registerMcpRegCommand
-# @bdd-hash: dde72a34a0c2
+# @bdd-hash: 9a99e0b74304
 
 Feature: surface/command
   作为本仓维护者
