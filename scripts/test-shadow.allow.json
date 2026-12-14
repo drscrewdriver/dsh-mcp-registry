@@ -1,0 +1,8 @@
+{
+  "allow": [
+    {
+      "file": "src/client/star-row-copy.ts",
+      "reason": "Generated DOM copy: _tools/star-row/sync.mjs bakes REPO_URL/STAR_NS/STAR_VARIANT per repo and the file header states edits are void; its rendering behaviour is owned by the upstream star-row source, so a test here would pin a copy instead of behaviour."
+    }
+  ]
+}
