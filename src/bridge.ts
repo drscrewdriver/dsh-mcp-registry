@@ -22,6 +22,7 @@ import { isAllowedPlainHttpHost, isForbiddenPlainHttpHost, isPlainHttpRecord, no
 import { McpHttpSession, type InitializeInfo } from './client/http-client.ts'
 import { McpStdioSession } from './client/stdio-client.ts'
 import { McpTransportError } from './client/transport-error.ts'
+import type { CachedToolTable } from './surface/aggregate.ts'
 
 export interface BridgeConfig {
   getProbeTimeoutMs(): number
@@ -88,6 +89,19 @@ export class McpBridge {
   private probeInFlight = new Map<string, Promise<ProbeOutcome>>()
   /** Last probe outcome per connector — display cache only, never persisted. */
   readonly probeCache = new Map<string, ProbeOutcome>()
+
+  /**
+   * Read-only snapshot of the tool evidence live listings already gathered.
+   * The cross-connector search projects this instead of issuing new listings:
+   * one keystroke must never become N MCP roundtrips.
+   */
+  cachedToolTables(): CachedToolTable[] {
+    return [...this.evidence.entries()].map(([connectorId, entry]) => ({
+      connectorId,
+      listedAt: entry.listedAt,
+      tools: Object.fromEntries(entry.tools),
+    }))
+  }
 
   constructor(store: RegistryStore, config: BridgeConfig, createSession: SessionFactory = defaultSessionFactory) {
     this.store = store

@@ -18,6 +18,7 @@ import type { McpBridge } from '../bridge.ts'
 import { McpTransportError } from '../client/transport-error.ts'
 import { importMcpJson, McpImportError } from '../io/import.ts'
 import { exportMcpJson } from '../io/export.ts'
+import { aggregateTools } from './aggregate.ts'
 import type { McpRegistryContext } from '../types.ts'
 
 const API_PREFIX = '/mcp-registry/api'
@@ -172,6 +173,28 @@ export function registerMcpRegistryGateway(ctx: McpRegistryContext, deps: Gatewa
           writeJson(res, 200, envelopeOk({
             tools: tools.map((t) => ({ name: t.name, description: t.description ?? '', annotations: t.annotations ?? {} })),
           }))
+          return
+        }
+
+        if (method === 'tools-search') {
+          // Cache-only projection: pressing the search box must never fan out
+          // into one live tools/list per connector.
+          const rows = aggregateTools(
+            store.list().map((c) => ({
+              id: c.id,
+              enabled: c.enabled,
+              permissionMode: c.permissionMode,
+              trustReadOnlyHint: c.trustReadOnlyHint,
+              toolPermissions: c.toolPermissions,
+            })),
+            bridge.cachedToolTables(),
+            {
+              query: typeof body.query === 'string' ? body.query : '',
+              connector: typeof body.connector === 'string' ? body.connector : undefined,
+              status: body.status === 'allow' || body.status === 'review' ? body.status : undefined,
+            },
+          )
+          writeJson(res, 200, envelopeOk({ rows }))
           return
         }
 

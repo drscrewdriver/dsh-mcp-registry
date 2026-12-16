@@ -5,7 +5,7 @@
 # @bdd-anchor: ToolListing
 # @bdd-anchor: BridgeCallOutcome
 # @bdd-anchor: McpBridge
-# @bdd-hash: df93c9233388
+# @bdd-hash: c78e32a41416
 
 Feature: bridge
   作为本仓维护者

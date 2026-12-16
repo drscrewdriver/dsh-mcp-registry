@@ -1,3 +1,13 @@
+## 0.3.59 (2026-12-17)
+
+**侧栏面板改造 7/20：跨连接工具检索——只读缓存，绝不扇出。**
+
+- 新增 `src/surface/aggregate.ts`：`aggregateTools(connectors, tables, {query,connector,status})` 只投影 `McpBridge` 已经收集到的 `tools/list` 证据。缓存为空就是空行，绝不为「没列过」的连接器编造一条 unknown 条目。
+- 行内 `status` 走与执行路径**同一条裁决缝**（`resolveToolAccess`）：检索结果不可能声称 allow 而调用路径要求 review；未知/畸形权限按最严解释落回 review。
+- 禁用或已删除的连接器不进入检索面（执行路径本来也会拒绝），排序固定为 (connectorId, tool)，同一快照两次渲染顺序一致。
+- 新增网关方法 `POST /mcp-registry/api tools-search {query,connector?,status?}` → `{rows:[{connectorId,tool,status,source,cachedAt}]}`；`source` 恒为 `tools/list`，行内不含端点 URL、命令行、header 或 token。
+- `McpBridge.cachedToolTables()` 是内存证据表的只读快照（连 session 一起被排除）；检索一次不建立任何连接 —— 测试用计数器盯住这条。
+- `tests/surface-aggregate.test.ts` 9 例：空缓存不编造、状态与执行路径一致（含 destructive 否决）、禁用连接器零行、大小写/子串查询、连接器与状态筛选、顺序稳定、行字段集合、缓存快照投影、网关方法零 live 调用。
 ## 0.3.58 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/connectors.feature` 与本切片同 commit；正式版为同构建双发。
