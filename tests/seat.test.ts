@@ -203,3 +203,94 @@ describe('installSeat', () => {
     expect(seatKindOf(createFakeSlots([FOOTER]).slots)).toBe('footer')
   })
 })
+describe('installSeat self-heal (seats declared after apply)', () => {
+  /** Deterministic scheduler: re-checks queue up and run only when a test says so. */
+  function queue() {
+    const cbs: Array<() => void> = []
+    const cancels: unknown[] = []
+    return {
+      cbs,
+      cancels,
+      schedule: (run: () => void): unknown => {
+        cbs.push(run)
+        return cbs.length
+      },
+      cancel: (token: unknown): void => {
+        cancels.push(token)
+      },
+      runNext(): boolean {
+        const fn = cbs.shift()
+        if (!fn) return false
+        fn()
+        return true
+      },
+    }
+  }
+
+  it('registers the page once the host declares main + panellist later', () => {
+    // The real host order: apply() runs, then layout/sidebar declare their seats.
+    const fake = createFakeSlots([])
+    const q = queue()
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots, schedule: q.schedule, cancel: q.cancel })
+    expect(handle.kind).toBe('none')
+    expect(fake.entries).toHaveLength(0)
+    expect(q.cbs).toHaveLength(1)
+    fake.slots.show(MAIN)
+    fake.slots.show(PANEL_SEAT)
+    expect(q.runNext()).toBe(true)
+    expect(handle.kind).toBe('page')
+    expect(fake.entriesFor(MAIN)).toHaveLength(1)
+    expect(fake.entriesFor(PANEL_SEAT)).toHaveLength(1)
+    expect(fake.entriesFor(MAIN)[0]!.meta.key).toBe(DEFAULT_SEAT_ID)
+    expect(fake.entriesFor(PANEL_SEAT)[0]!.meta.id).toBe(DEFAULT_SEAT_ID)
+    // page is terminal: nothing is left queued.
+    expect(q.cbs).toHaveLength(0)
+    handle.dispose()
+    expect(fake.entries).toHaveLength(0)
+  })
+
+  it('upgrades a provisional footer seat to the page when the panellist lands', () => {
+    const fake = createFakeSlots([FOOTER])
+    const q = queue()
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots, schedule: q.schedule, cancel: q.cancel })
+    expect(handle.kind).toBe('footer')
+    expect(fake.entriesFor(FOOTER)).toHaveLength(1)
+    fake.slots.show(MAIN)
+    fake.slots.show(PANEL_SEAT)
+    q.runNext()
+    expect(handle.kind).toBe('page')
+    // The provisional footer entry is torn down, never left beside the page.
+    expect(fake.entriesFor(FOOTER)).toHaveLength(0)
+    expect(fake.entriesFor(MAIN)).toHaveLength(1)
+    expect(fake.entriesFor(PANEL_SEAT)).toHaveLength(1)
+    expect(fake.entries).toHaveLength(2)
+    handle.dispose()
+    expect(fake.entries).toHaveLength(0)
+  })
+
+  it('spends a bounded number of re-checks and then settles on none', () => {
+    const fake = createFakeSlots([])
+    const q = queue()
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots, schedule: q.schedule, cancel: q.cancel, attempts: 2 })
+    let spent = 0
+    while (q.runNext()) spent += 1
+    expect(spent).toBe(2)
+    expect(q.cbs).toHaveLength(0)
+    expect(handle.kind).toBe('none')
+    expect(fake.entries).toHaveLength(0)
+  })
+
+  it('stops mounting after dispose even if a stale re-check still fires', () => {
+    const fake = createFakeSlots([])
+    const q = queue()
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots, schedule: q.schedule, cancel: q.cancel })
+    handle.dispose()
+    expect(q.cancels).toHaveLength(1)
+    fake.slots.show(MAIN)
+    fake.slots.show(PANEL_SEAT)
+    q.runNext()
+    expect(fake.entries).toHaveLength(0)
+    expect(handle.kind).toBe('none')
+  })
+})
+

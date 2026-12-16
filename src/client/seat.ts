@@ -4,7 +4,9 @@
  * This is the entry that makes the panel reachable at all: it registers one main
  * page plus one sidebar row when both seats exist, falls back to a single footer
  * button when this host line has no panellist, and registers nothing when neither
- * is present. Every decision is made once, at install time, from `specDynamic`.
+ * is present. The shape is re-read until it settles: host lines declare their
+ * seats lazily (layout/sidebar run after apply()), so a one-shot decision taken
+ * at install time registers nothing on a real host.
  *
  * Two host contracts shape the code:
  * - `layout.selectPanel(id)` THROWS when that main key is not registered, so the
@@ -14,6 +16,15 @@
  *   means the seat comes back with nothing mounted.
  */
 import { NS, t } from './i18n.ts'
+import {
+  RETRY_ATTEMPTS,
+  RETRY_MS,
+  defaultCancel,
+  defaultSchedule,
+  startRetry,
+  type SeatCancel,
+  type SeatScheduler,
+} from './seat-retry.ts'
 
 export const MAIN_SEAT = 'main'
 export const ROW_SEAT = 'sidebar.panellist'
@@ -49,6 +60,7 @@ export interface CtxLike {
   get?(name: string): unknown
 }
 
+
 export interface SeatOptions {
   id?: string
   order?: number
@@ -60,6 +72,14 @@ export interface SeatOptions {
   label?: () => string
   slots?: SlotsLike
   layout?: LayoutLike
+  /** Re-check scheduler; defaults to a bounded, unref-ed timer loop. */
+  schedule?: SeatScheduler
+  /** Cancels a scheduled re-check; only needed alongside a custom schedule. */
+  cancel?: SeatCancel
+  /** Re-checks to spend on a host line that has not declared its seats yet. */
+  attempts?: number
+  /** Delay between re-checks, in ms. */
+  retryMs?: number
 }
 
 /** Where this install landed: a real page, a footer-only button, or nowhere. */
@@ -114,10 +134,26 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
   const layout = options.layout ?? (ctx?.get?.('layout') as LayoutLike | undefined)
   const label = options.label ?? (() => t('famTitle'))
   const enabled = options.enabled ?? (() => true)
-  const kind = seatKindOf(slots)
-  const disposers: Array<() => void> = []
+  const schedule = options.schedule ?? defaultSchedule
+  const cancel = options.cancel ?? defaultCancel
+  const attempts = options.attempts ?? RETRY_ATTEMPTS
+  const retryMs = options.retryMs ?? RETRY_MS
 
-  const mountInto = (seat: string, meta: SlotMetaLike): void => {
+  let kind: SeatKind = 'none'
+  let teardown: (() => void) | null = null
+
+  const clearMounts = (): void => {
+    const off = teardown
+    teardown = null
+    if (!off) return
+    try {
+      off()
+    } catch {
+      // A broken disposer must not keep a stale seat registered.
+    }
+  }
+
+  const mountInto = (seat: string, meta: SlotMetaLike, local: Array<() => void>): void => {
     const inject = slots?.inject
     const register = slots?.register
     if (typeof inject !== 'function' || typeof register !== 'function') return
@@ -126,18 +162,50 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
       if (!enabled()) return undefined
       return register.call(slots, meta, () => options.render())
     })
-    if (typeof off === 'function') disposers.push(off)
+    if (typeof off === 'function') local.push(off)
   }
 
-  if (kind === 'page') {
-    mountInto(MAIN_SEAT, { name: MAIN_SEAT, key: id, locale: NS })
-    mountInto(ROW_SEAT, { name: ROW_SEAT, id, order, label, locale: NS })
-  } else if (kind === 'footer') {
-    mountInto(FOOTER_SEAT, { name: FOOTER_SEAT, id, order, label, locale: NS })
+  const mount = (next: 'page' | 'footer', local: Array<() => void>): void => {
+    if (next === 'page') {
+      mountInto(MAIN_SEAT, { name: MAIN_SEAT, key: id, locale: NS }, local)
+      mountInto(ROW_SEAT, { name: ROW_SEAT, id, order, label, locale: NS }, local)
+      return
+    }
+    mountInto(FOOTER_SEAT, { name: FOOTER_SEAT, id, order, label, locale: NS }, local)
   }
+
+  /** Re-read the seat shape; returns true when there is nothing left to wait for. */
+  const applyShape = (): boolean => {
+    const next = seatKindOf(slots)
+    if (next !== kind) {
+      // A provisional footer seat gives way to the page once the panellist lands.
+      clearMounts()
+      kind = next
+      if (next === 'page' || next === 'footer') {
+        const local: Array<() => void> = []
+        mount(next, local)
+        teardown = () => {
+          while (local.length > 0) {
+            const off = local.pop()
+            try {
+              off?.()
+            } catch {
+              // A broken disposer must not keep the rest registered.
+            }
+          }
+        }
+      }
+    }
+    // page is terminal (both seats are registered); footer/none keep re-checking.
+    return kind === 'page'
+  }
+
+  const retry = startRetry({ attempts, retryMs, schedule, cancel }, applyShape)
 
   return {
-    kind,
+    get kind(): SeatKind {
+      return kind
+    },
     open(): boolean {
       if (kind !== 'page') return false
       return selectPanel(layout, id)
@@ -146,14 +214,8 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
       selectPanel(layout, null)
     },
     dispose(): void {
-      while (disposers.length > 0) {
-        const off = disposers.pop()
-        try {
-          off?.()
-        } catch {
-          // A broken disposer must not keep the rest registered.
-        }
-      }
+      retry.stop()
+      clearMounts()
     },
   }
 }
