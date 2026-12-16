@@ -1,14 +1,10 @@
-## 0.3.70 (2026-12-16)
+## 0.3.70 (2026-12-17)
 
-- 预发布：BDD 镜像 `bdd/client/guide.feature` 与本切片同 commit；正式版为同构建双发。
+**工具详情：参数结构树、来源与缓存时间、裁剪可见。**
 
-## 0.3.68 (2026-12-17)
-
-**首次使用引导：三步走完就记住，空态不再骗人。**
-
-- `src/client/guide.ts`：`guideState()` 由实时信号（连接数/工具数/探活数）推导当前步，记忆键只记「已完成/已跳过」；`emptyCause()` 把「真的空」与「没有工作区」分成两种空态；`finishGuide()` 幂等——第二次点击返回 `false` 且不重复写入 (`guideProgress`)。
-- 测试：`npx vitest run tests/guide.test.ts`（首用/跳过/完成三态、记忆键只写一次、无工作区不弹引导）。
-- 预发布：BDD 镜像 `bdd/client/guide.feature` 与本切片同 commit；正式版为同构建双发。
+- `src/client/views/tool-detail.ts`：`schemaRows()` 把缓存里的 `inputSchema` 走成扁平树（父先子后、深度与宽度有上限、`WeakSet` 挡环、环/裁剪分别标 `data-cyclic`/`data-truncated`），缺失字段统一 `—` 而不猜；`ToolDetail()` 以 `role="region"` 呈现来源连接与缓存年龄；`captureFocus()` 交出一次性的焦点还原。
+- 测试：`npx vitest run tests/tool-detail.test.ts`（三层嵌套、循环引用不死循环、深度裁剪、`—` 缺省、焦点只还原一次）。
+- 预发布：BDD 镜像 `bdd/client/views/tool-detail.feature` 与本切片同 commit；正式版为同构建双发。
 
 ## 0.3.69 (2026-12-17)
 
@@ -18,21 +14,13 @@
 - 测试：`npx vitest run tests/keyboard.test.ts`（三次 Esc 顺序、输入框内不抢键、dispose 后无监听）。
 - 预发布：BDD 镜像 `bdd/client/keyboard.feature` 与本切片同 commit；正式版为同构建双发。
 
-## 0.3.70 (2026-12-17)
+## 0.3.68 (2026-12-17)
 
-**工具详情：参数结构树、来源与缓存时间、裁剪可见。**
+**首次使用引导：三步走完就记住，空态不再骗人。**
 
-- `src/client/views/tool-detail.ts`：`schemaRows()` 把缓存里的 `inputSchema` 走成扁平树（父先子后、深度与宽度有上限、`WeakSet` 挡环、环/裁剪分别标 `data-cyclic`/`data-truncated`），缺失字段统一 `—` 而不猜；`ToolDetail()` 以 `role="region"` 呈现来源连接与缓存年龄；`captureFocus()` 交出一次性的焦点还原。
-- 测试：`npx vitest run tests/tool-detail.test.ts`（三层嵌套、循环引用不死循环、深度裁剪、`—` 缺省、焦点只还原一次）。
-- 预发布：BDD 镜像 `bdd/client/views/tool-detail.feature` 与本切片同 commit；正式版为同构建双发。
-
-## 0.3.67 (2026-12-16)
-
-- 预发布：BDD 镜像 `bdd/client/toast.feature` 与本切片同 commit；正式版为同构建双发。
-
-## 0.3.67 (2026-12-16)
-
-- 预发布：BDD 镜像 `bdd/client/toast.feature` 与本切片同 commit；正式版为同构建双发。
+- `src/client/guide.ts`：`guideState()` 由实时信号（连接数/工具数/探活数）推导当前步，记忆键只记「已完成/已跳过」；`emptyCause()` 把「真的空」与「没有工作区」分成两种空态；`finishGuide()` 幂等——第二次点击返回 `false` 且不重复写入 (`guideProgress`)。
+- 测试：`npx vitest run tests/guide.test.ts`（首用/跳过/完成三态、记忆键只写一次、无工作区不弹引导）。
+- 预发布：BDD 镜像 `bdd/client/guide.feature` 与本切片同 commit；正式版为同构建双发。
 
 ## 0.3.67 (2026-12-17)
 
@@ -40,10 +28,6 @@
 
 - `src/client/toast.ts`：`createToastHost()` 与 `pushToast({tone,message,action})` —— 队列上限 3（第 4 条挤掉最旧，且被挤掉的句柄变惰性）、`aria-live="polite"` + `role="status"`、悬停/聚焦暂停且恢复按剩余时长、`dispose()` 清所有定时器（卸载后不会再触发）。
 - 测试：`npx vitest run tests/toast.test.ts`（三条上限、句柄可撤销且二次撤销无副作用、dispose 后无定时器）。
-
-## 0.3.66 (2026-12-16)
-
-- 预发布：BDD 镜像 `bdd/client/entry-location.feature` 与本切片同 commit；正式版为同构建双发。
 
 ## 0.3.66 (2026-12-17)
 
@@ -66,9 +50,18 @@
 - `src/client/index.ts` 由 1167 行内联样式单体改写为 299 行装配层：只留三面（面板、`dsh-family.tab` 配置卡、`plugins.bundle.config` 配置卡）与家族节接管选举；配置卡改挂 0.3.64 的设置视图，逐字段同步状态（pending/failed）可见，不再静默。
 - `tests/panel.test.ts` 8 例：六页签与计数、overview 由 status 投影、切页签按需请求 `tools-search`、导入导出页开关往返、删除两次点击才派发、无 configForms 时设置页给只读提示、损坏原因保留、失败保留旧行。
 - 门禁：`npm run typecheck` / `npm run lint` 0；`npm test` 383 passed + `check-bdd-anchors` 4 passed @ 36 slices；`wc -l src/client/index.ts` = 299（≤300）。
-## 0.3.64 (2026-12-16)
 
-- 预发布：BDD 镜像 `bdd/surface/probe-detail.feature` 与本切片同 commit；正式版为同构建双发。
+## 0.3.64 (2026-12-17)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.64`。
+
+## 0.3.63 (2026-12-17)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.63`。
+
+## 0.3.62 (2026-12-17)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.62`。
 
 ## 0.3.61 (2026-12-17)
 
@@ -80,9 +73,6 @@
 - `McpBridge.lastSuccessAt` 只记成功那一刻（`probeCache` 只留最新结果，单靠它会在失败后丢失「上次好过」）；`forget()` / `closeAll()` 一并清掉，不残留已删除连接的时间戳。
 - `POST /mcp-registry/api probe` 现在同时返回原始 `outcome` 与投影 `detail`（探测结果与「该怎么看」分开，客户端不必自己再判一遍，也不会把未知当成功）。
 - `tests/surface-probe-detail.test.ts` 10 例：ready 与时间戳盖章、失败保留旧成功时间、13 个已知码全部 down 且建议可执行、http-4xx/5xx 建议含状态码、未知码落 unknown（且断言 phase 不是 ready）、无码失败落 E_NO_CODE、畸形 ok 落 E_UNKNOWN_OUTCOME、从未探活落 E_UNPROBED 且 checkedAt 为空、bridge 成功盖章/失败保留/forget 清理、网关方法同时给出 outcome 与 detail 且响应不含命令与令牌。
-## 0.3.60 (2026-12-16)
-
-- 预发布：BDD 镜像 `bdd/client/tools.feature` 与本切片同 commit；正式版为同构建双发。
 
 ## 0.3.60 (2026-12-17)
 
@@ -94,9 +84,6 @@
 - `cachedLabel(cachedAt, now)` 把缓存时间渲染成秒/分/时/天里最粗的一档；未列过显示「未列过」，不伪造「0 秒前」。
 - 视图 `Tools({snapshot,query,connector,status,expanded,now,onQuery,onConnector,onStatus,onExpand})`：搜索框 + 三条状态芯片 + 连接芯片（再点一次即取消）+ 行内展开参数；载入/损坏/传输错误都在页签内成态，不白屏。
 - `tests/views-tools.test.ts` 16 例：空过滤器全保留且不改入参、大小写/子串、连接与状态组合筛选、未知裁决落 review、连接芯片首见顺序、缓存粒度与未列过、schema 裁剪与截断声明、畸形 schema 不抛、空态/无匹配/载入/损坏/错误五态、行色调、展开派发、工具栏与连接芯片派发。
-## 0.3.59 (2026-12-16)
-
-- 预发布：BDD 镜像 `bdd/surface/aggregate.feature` 与本切片同 commit；正式版为同构建双发。
 
 ## 0.3.59 (2026-12-17)
 
@@ -108,9 +95,6 @@
 - 新增网关方法 `POST /mcp-registry/api tools-search {query,connector?,status?}` → `{rows:[{connectorId,tool,status,source,cachedAt}]}`；`source` 恒为 `tools/list`，行内不含端点 URL、命令行、header 或 token。
 - `McpBridge.cachedToolTables()` 是内存证据表的只读快照（连 session 一起被排除）；检索一次不建立任何连接 —— 测试用计数器盯住这条。
 - `tests/surface-aggregate.test.ts` 9 例：空缓存不编造、状态与执行路径一致（含 destructive 否决）、禁用连接器零行、大小写/子串查询、连接器与状态筛选、顺序稳定、行字段集合、缓存快照投影、网关方法零 live 调用。
-## 0.3.58 (2026-12-16)
-
-- 预发布：BDD 镜像 `bdd/client/connectors.feature` 与本切片同 commit；正式版为同构建双发。
 
 ## 0.3.58 (2026-12-17)
 
@@ -122,6 +106,7 @@
 - 导出侧只展示宿主 `exportMcpJson` 的脱敏结果并声明「env/headers 掩码、authToken 永不导出」，一键复制派发 `onCopy` 原样文本。
 - i18n 增补 13 个键（`ioValidate`/`ioApply`/`ioNotValidated`/`ioApplyBlocked`/`ioAdded`/`ioUpdated`/`ioSkipped`/`ioNothingToDo`/`ioConflict`/`ioApplied`/`ioRedacted`/`ioCopy`/`ioCopied`）。
 - `tests/views-io.test.ts` 20 例：非法 JSON / 缺 mcpServers / 粘连 args 三种拒绝、fingerprint、三类分类与冲突不覆盖、幂等更新、按钮门控、计数渲染、复制原样。
+
 ## 0.3.57 (2026-12-17)
 
 **侧栏面板改造 5/20：入口席位注册——面板首次在宿主里可见。**
@@ -131,6 +116,7 @@
 - `open()` 走 `layout.selectPanel(id)` 并吞掉宿主在「main key 未注册」时抛出的异常（宿主契约），返回布尔；`close()` 传 `null`；没有 layout 服务时两者都不抛。
 - `gatedMount`：`enabled()` 在每次挂载时重读——隐藏期间关掉开关，席位再显示时挂出来的是空。`render` 只在挂载时调用，注册的是组件而非预先建好的树。
 - `tests/seat.test.ts` 扩到 14 例（4 例席位假骨架 + 10 例 `installSeat`）：整页+行同装且 id===key、自定义 id/order、open/close、宿主抛出被吞、无 layout、footer 回落、全缺席、开关门控、dispose 幂等、席位形状探测。
+
 ## 0.3.56 (2026-12-17)
 
 **侧栏面板改造 4/20：连接器列表——筛选、行内探活、二次确认删除。**
@@ -141,6 +127,7 @@
 - 空注册表不渲染搜索与筛选这些空控件；筛选后无命中则给「清除筛选」出口。
 - i18n 增补 7 个键（`sortDefault`/`sortName`/`sortState`/`cSort`/`connNoMatch`/`connRemoveHint`/`connEmptyHint`），zh/en 同步。
 - `tests/views-connectors.test.ts` 38 例：筛选/排序表驱动、徽标与 tone、搜索/筛选/排序回调、行内探活禁用、展开工具、二次确认两步语义。
+
 ## 0.3.55 (2026-12-17)
 
 **侧栏面板改造 5/20：总览视图（计数 + 快捷动作 + 最近失败）。**
@@ -152,6 +139,7 @@
 - `scripts/release-slice.mjs` 修两处 CHANGELOG 滚动缺陷：版本提及只重写首个 `## ` 标题（不再把已发布段落改标成新版本），正式手把 rc 标题原地改名（不再叠出同名两条）。
 
 # CHANGELOG — dsh-mcp-registry
+
 ## 0.3.54 (2026-12-17)
 
 **侧栏面板改造 4/20：状态仓库（合并请求 + 局部更新 + stale 保留）。**
@@ -161,13 +149,175 @@
 - `patchRow(id, patch)` 只换一行并只唤醒 `subscribeRow(id)` 的监听者，全表 `subscribe` 与 `revision` 均不动；未知 id 直接忽略（不产生幽灵行）。
 - `damaged`/`damageReason`/`corruptFile` 归一为一句受损提示，不让受损仓库连带把快照置错。
 
-## 0.3.54 (2026-12-17)
+## 0.3.53 (2026-12-17)
+
+**侧栏面板改造 3/20：面板壳与空/载/错三态。**
+
+- 新增 `src/client/shell.ts`：`PageShell({title,subtitle,icon,tabs,active,onTab,actions,onClose,children,fill})` 输出纯 `VNode` 描述，`render(node, doc)` 才落 DOM —— 六页签、关闭回调、窄屏图标轨因此可无浏览器断言。
+- 页签带计数徽标（`count` + `tone`），选中态 `aria-selected`/高亮类；`narrow`（≤640px）时页签转图标轨并挂 `mcr_narrow`。
+- `EmptyState`/`LoadingState`/`ErrorState` 三态组件，错误态仅在给出 `onRetry` 时才渲染重试按钮。
+- `theme.ts` 补齐壳层类名与规则（`mcr_head/narrow/icon/tab_active/tab_label/tab_icon/tab_count/close/actions/state*/retry/spin`），全部走 `--dsw-alias-*` 令牌，含 reduced-motion 兜底。
+
+## 0.3.52 (2026-12-17)
 
 **侧栏面板改造 2/20：文案与宿主 locale 软读。**
 
 - 新增 `src/client/i18n.ts`：`DICT` 收编设置卡原 74 个键 + 面板新键（页签/搜索/筛选/空载错三态）、`t(key, params)` 支持 `{name}` 插值、`setLang/getLang/detectLang/normalizeLang`。
 - `bindLocale(ctx)` 只经 `ctx.get('locale')` 软读、订阅失败静默降级为内联探测（老宿主不拒载）；`wt` 保留为 `t` 别名。
 - 上一条目（0.3.54 设计令牌）随本条目滚动推进，历史见 git log。
+
+## 0.3.51 (2026-12-17)
+
+**侧栏面板改造 1/20：设计令牌与类名词表。**
+
+- 新增 `src/client/theme.ts`：`CLASS`（root/header/title/sub/tabbar/tab/toolbar/search/chip/list/row/badge/empty/body/scroll）、`STATUS_TONE`（ok/warn/err/idle/info）、`injectThemeStyles(doc?)` 幂等注入并返回 dispose。
+- 颜色全部走 `--dsw-alias-*` 令牌（无裸 hex）；外壳根 `container-type: inline-size`，`@container (max-width:640px)` 窄栏 + `@supports not (container-type:inline-size)` 媒体查询回退。
+- 前一条目（0.3.0-rc.1 兼容声明）随本条目滚动推进，历史见 git log。
+
+## 0.3.50 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.50`。
+
+## 0.3.49 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.49`。
+
+## 0.3.48 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.48`。
+
+## 0.3.47 (2026-12-15)
+
+> 0.3.10 已发布但作废（勿用）：包内 `dsh-plugin.json` 的 `version` 仍为 `0.3.9`，与 `package.json` 未同串。0.3.11 仅补齐双清单同步，代码与 0.3.10 一致。
+
+### 修复（issue #1，报告者 shaomou-pek）
+
+- **`/mcp-reg` 任何子命令在真宿主报 `command "mcp-reg" returned unknown result kind "text"`**：宿主 `packages/interaction/commands` 的 `normalizeResult` 只接受 `success` / `error`（该契约自 0.1.7-rc.2 至 0.2.1-rc.3 逐条一致，非宿主回归），而 `src/surface/command.ts` 成功路径一直返回 `kind: 'text'`——自 0.3.0 引入该命令面起，它**从未在真宿主上成功执行过一次**（副作用先落地、返回值这步才抛错，使用者会误判失败而重复执行）。现改为判别联合 `{kind:'success';text?} | {kind:'error';text}`，成功路径返回 `success`；并新增 `failureText()` 保证 `error.text` trim 后非空（宿主对空文案会二次抛错）。
+- **`mcp-reg probe` 对 stdio 连接器恒显示 `unknown server (protocol ?)`**：`src/client/stdio-client.ts` 的 `initialize()` 把握手结果写进 `this.info` 却**没有 return**（返回 `Promise<void>`），而 `bridge.doProbe()` 读的是返回值。现与 `http-client` 对齐返回 `this.info`；`SessionLike.initialize` 同时去掉 `| void`，使“吞掉身份”的实现改为在 `tsc` 阶段报错而非运行时静默。
+
+### 测试策略变更（防同类漂移复发）
+
+- 上述两处缺陷都**不是**偶发：`tests/command.test.ts` 手搓 `register` mock 从不经过宿主校验，且 mock 类型把 `kind` 写成宽 `string`；`tests/bridge.test.ts` 的假会话默认返回 `{serverName:'fake'}`，比真实现（返回 void）更“正确”。两层假绿让缺陷活了 8 个版本。
+- 新增 `hostNormalize()`——宿主 `normalizeResult` 的等价复刻（三条 throw 文案逐字对齐），所有子命令（含异步 `probe` 分支）结果均须过它；新增 `tests/stdio-initialize.test.ts`，用 `node -e` 内联假 MCP server 起**真子进程**，经真实 `McpStdioSession` 与 `McpBridge.probe()` 断言身份回显。反向验证：把 `success` 改回 `text` 时新用例必红。
+- typecheck 0 错；vitest **110/110**（新增 5 例）；tsdown build 产物 `kind:"text"` 计数 0。`eslint` 仍有 3 处**存量**报错（`src/index.ts:168`、`tests/surface-http.test.ts:30/52`，HEAD 上同样红，与本改动无关）。
+- 双清单 `package.json` / `dsh-plugin.json` 同步至 **0.3.11**（0.3.10 发版时漏改后者，故重发）。
+
+0.3.8: host enumeration addendum for DSH 0.2.1-rc.3 (declaration-only bump; contract plane zero diff).
+
+## 0.3.46 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.46`。
+
+## 0.3.45 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.45`。
+
+## 0.3.44 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.44`。
+
+## 0.3.43 (2026-12-15)
+
+> 无行为变更。在 0.3.11 基础上把质量门禁从“红但存量”拉回真绿，使发布态与仓库态一致。
+
+- `src/index.ts`：去掉 `nativeIndex` 分支里 `visible` 的冗余初始值（`no-useless-assignment`）；两层 `try/catch` 已覆盖赋值，语义不变。
+- `tests/surface-http.test.ts`：假网关的响应体从 `body: any` 改为显式 `GatewayBody` 接口（`no-explicit-any`），`out` 改 `const`（`prefer-const`）；`row?.toolPermissions` 显式处理未找到行。
+- 效果：`eslint src tests` 由 3 error 转为 **0 error**（这 3 处在 `4a43f67` 上即存在），与 tsc 0 error / vitest 110/110 一起构成完整门禁。
+- 双清单 `package.json` / `dsh-plugin.json` 同步至 **0.3.12**（避免 0.3.10 那类漏同步）。
+
+## 0.3.42 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.42`。
+
+## 0.3.41 (2026-12-15)
+
+> 局域网明文 HTTP 放行闸门（issue #2）。默认姿态不变：`plainHttpAllowlist` 缺省空数组时与旧行为逐字节一致。
+> （0.3.15 已被上一个 family-card 修复占用并发到 `dsh-0.2.0` 标签，本次特性顺延至 0.3.16。）
+
+- **新 volatile 配置 `plainHttpAllowlist`**（`src/config.ts`）：授予指定主机走非回环明文 http——精确主机 / IPv4 CIDR（前缀不得宽于 `/8`）/ 单标签通配 `*.suffix`。
+- **新纯模块 `src/core/plain-http.ts`**：单一判定源（`isLoopbackHost` 从 `model.ts` 搬入并 re-export），匹配顺序 回环→地板→精确→CIDR→通配；`169.254.0.0/16`（含 `169.254.169.254`）与 `0.0.0.0` 为硬地板，白名单不可覆盖；非法条目带因报错。
+- **执行点从一处变两处**：写入时 `normalizeConnectorInput`（`model.ts`）早报错 + 新增错误码 `http-plain-forbidden`；运行期建会话时 `McpBridge.assertPlainHttpAllowed`（`bridge.ts`，在 `getSession`/`doProbe` 两径）**强制**——真边界，因为 `store.load()` 不重跑写入校验，手写 registry.json 以前能绕过。拒绝时 `McpTransportError('http-plain-not-allowed')` 且不发出网络请求。
+- **贯通**：`store.add` 可选第二参 / `importMcpJson` 可选字段 / `McpRegDeps`、`GatewayDeps`、`BridgeConfig` 各增 getter；`index.ts` 从 volatile config 接线（热生效，无需重启）。
+- **可见性**：非回环明文连接器行新增琥珀徽标「明文 HTTP（白名单放行）」（`src/client/index.ts`）；回环/https/stdio 不显示。
+- **测试**：新增 31 例（纯模块 21 + bridge 运行期 4 + model 3 + import 1 + command 1 + surface-http 1）；基线 112 例零改动仍通过 → 全量 143 passed。tsc 0 error / eslint 0 error。
+
+## 0.3.40 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.40`。
+
+## 0.3.39 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.39`。
+
+## 0.3.38 (2026-12-15)
+
+> 局域网明文 HTTP 放行闸门（issue #2）。默认姿态不变：`plainHttpAllowlist` 缺省空数组时与旧行为逐字节一致。
+> （0.3.15 已被上一个 family-card 修复占用并发到 `dsh-0.2.0` 标签，本次特性顺延至 0.3.16。）
+
+- **新 volatile 配置 `plainHttpAllowlist`**（`src/config.ts`）：授予指定主机走非回环明文 http——精确主机 / IPv4 CIDR（前缀不得宽于 `/8`）/ 单标签通配 `*.suffix`。
+- **新纯模块 `src/core/plain-http.ts`**：单一判定源（`isLoopbackHost` 从 `model.ts` 搬入并 re-export），匹配顺序 回环→地板→精确→CIDR→通配；`169.254.0.0/16`（含 `169.254.169.254`）与 `0.0.0.0` 为硬地板，白名单不可覆盖；非法条目带因报错。
+- **执行点从一处变两处**：写入时 `normalizeConnectorInput`（`model.ts`）早报错 + 新增错误码 `http-plain-forbidden`；运行期建会话时 `McpBridge.assertPlainHttpAllowed`（`bridge.ts`，在 `getSession`/`doProbe` 两径）**强制**——真边界，因为 `store.load()` 不重跑写入校验，手写 registry.json 以前能绕过。拒绝时 `McpTransportError('http-plain-not-allowed')` 且不发出网络请求。
+- **贯通**：`store.add` 可选第二参 / `importMcpJson` 可选字段 / `McpRegDeps`、`GatewayDeps`、`BridgeConfig` 各增 getter；`index.ts` 从 volatile config 接线（热生效，无需重启）。
+- **可见性**：非回环明文连接器行新增琥珀徽标「明文 HTTP（白名单放行）」（`src/client/index.ts`）；回环/https/stdio 不显示。
+- **测试**：新增 31 例（纯模块 21 + bridge 运行期 4 + model 3 + import 1 + command 1 + surface-http 1）；基线 112 例零改动仍通过 → 全量 143 passed。tsc 0 error / eslint 0 error。
+
+## 0.3.37 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.37`。
+
+## 0.3.36 (2026-12-15)
+
+> 0.3.10 已发布但作废（勿用）：包内 `dsh-plugin.json` 的 `version` 仍为 `0.3.9`，与 `package.json` 未同串。0.3.11 仅补齐双清单同步，代码与 0.3.10 一致。
+
+### 修复（issue #1，报告者 shaomou-pek）
+
+- **`/mcp-reg` 任何子命令在真宿主报 `command "mcp-reg" returned unknown result kind "text"`**：宿主 `packages/interaction/commands` 的 `normalizeResult` 只接受 `success` / `error`（该契约自 0.1.7-rc.2 至 0.2.1-rc.3 逐条一致，非宿主回归），而 `src/surface/command.ts` 成功路径一直返回 `kind: 'text'`——自 0.3.0 引入该命令面起，它**从未在真宿主上成功执行过一次**（副作用先落地、返回值这步才抛错，使用者会误判失败而重复执行）。现改为判别联合 `{kind:'success';text?} | {kind:'error';text}`，成功路径返回 `success`；并新增 `failureText()` 保证 `error.text` trim 后非空（宿主对空文案会二次抛错）。
+- **`mcp-reg probe` 对 stdio 连接器恒显示 `unknown server (protocol ?)`**：`src/client/stdio-client.ts` 的 `initialize()` 把握手结果写进 `this.info` 却**没有 return**（返回 `Promise<void>`），而 `bridge.doProbe()` 读的是返回值。现与 `http-client` 对齐返回 `this.info`；`SessionLike.initialize` 同时去掉 `| void`，使“吞掉身份”的实现改为在 `tsc` 阶段报错而非运行时静默。
+
+### 测试策略变更（防同类漂移复发）
+
+- 上述两处缺陷都**不是**偶发：`tests/command.test.ts` 手搓 `register` mock 从不经过宿主校验，且 mock 类型把 `kind` 写成宽 `string`；`tests/bridge.test.ts` 的假会话默认返回 `{serverName:'fake'}`，比真实现（返回 void）更“正确”。两层假绿让缺陷活了 8 个版本。
+- 新增 `hostNormalize()`——宿主 `normalizeResult` 的等价复刻（三条 throw 文案逐字对齐），所有子命令（含异步 `probe` 分支）结果均须过它；新增 `tests/stdio-initialize.test.ts`，用 `node -e` 内联假 MCP server 起**真子进程**，经真实 `McpStdioSession` 与 `McpBridge.probe()` 断言身份回显。反向验证：把 `success` 改回 `text` 时新用例必红。
+- typecheck 0 错；vitest **110/110**（新增 5 例）；tsdown build 产物 `kind:"text"` 计数 0。`eslint` 仍有 3 处**存量**报错（`src/index.ts:168`、`tests/surface-http.test.ts:30/52`，HEAD 上同样红，与本改动无关）。
+- 双清单 `package.json` / `dsh-plugin.json` 同步至 **0.3.11**（0.3.10 发版时漏改后者，故重发）。
+
+0.3.8: host enumeration addendum for DSH 0.2.1-rc.3 (declaration-only bump; contract plane zero diff).
+
+## 0.3.35 (2026-12-15)
+
+**设置卡底栏 Star 快车道：★ 直接打开仓库页（不再只静默收起），隐藏独立成 ×。**
+
+- 新增 `src/client/star-row-copy.ts`（由 `_tools/star-row/sync.mjs` 从 kit 真源生成，禁手改）：GitHub 图标 + owner/repo 链接 ｜ 求星话术 ｜ ★ CTA ｜ × 隐藏。
+- **修 S 档旧缺陷**：点 ★ 此前写成 `starDismiss()`，与「别打扰我」合流，仓库页一次都没打开过。现在 ★ 走锚点 click 打开 `REPO_URL`（不写 dismissed），× 才写 `dsh.star.<ns>.dismissed=1` 并收话术与两钮；链接段永留。
+- 真源 `STAR:EXTENDED` 段单源维护，A/L 档副本由 sync 整段剥除，已发布 A/L 仓零 diff。
+- 文案 10 语按 `documentElement.lang` 前缀自选，不依赖宿主 locale 服务；样式只走 `--dsw-alias-*` 令牌与 `currentColor`，零硬色。
+- 契约测试改写：旧断言「点 ★ 只收话术」本身把缺陷锁成了契约，改为「★ 打开仓库页且不写 dismissed / × 才隐藏」。
+
+## 0.3.34 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.34`。
+
+## 0.3.33 (2026-12-15)
+
+> 连接器卡片可读性：400 条 grant 的 chip 墙压掉整张卡的重点，连接器名也偏小。纯 UI 发版，授权判定零改动。
+- **授权工具列表默认折叠**（`src/client/index.ts` `ConnectorCard`）：`toolPermissions` 的 chip 列表从 policyLine 内联改为独立折叠块，默认收起；按钮常显计数「工具授权 (N) 放行 A · 审查 B」，展开后列表限高 180px 内部滚动（点击 chip 仍是撤销单条授权）。展开状态由 `ConnectorManager` 按连接器 id 持有，卡片本身无状态。
+- **工具栏「全部展开 / 全部折叠」**：一次点击翻转所有连接器的工具列表（无连接器时不渲染）。
+- **权限面板工具行默认折叠**：`PermissionPanel` 的工具行（每工具一行＋描述）收进「工具列表 (N) ▾」，展开后限高 420px 滚动；手动加工具名输入框与判据徽标位置不变。
+- **连接器名放大**（`CONNECTOR_NAME`，`src/client/index.ts`）：名称 12px → 15px（等宽 + 600 字重保持不变），并加 `maxWidth: min(360px, 100%)` + 省略号 + `title` 全名——长 id 只会截断，不会把传输方式 / 目标 / 探活徽标挤出这一行，以后新装的 MCP 名字再长也撑不破卡片。
+- 新增 i18n 键：`toolsGrants` / `grantsNone` / `grantAllowShort` / `toolList` / `expand` / `collapse` / `expandAll` / `collapseAll`（zh + en）。
+- 门禁：`tsc --noEmit` 0 error；vitest 146/146；`tsdown` 构建通过。
+
+## 0.3.32 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.32`。
+
+## 0.3.31 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.31`。
+
+## 0.3.30 (2026-12-15)
+
+- 该版本条目在原发版流程中被覆盖：行为见 `git show v0.3.30`。
 
 ## 0.3.26 (2026-12-01)
 
@@ -196,25 +346,6 @@ npm deprecate "dsh-mcp-registry@0.3.25" "重复版本：内容与 0.3.26 完全�
 权重表见 <https://github.com/drscrewdriver/dsh-family-rank>。另：`package-lock.json` 内版本号仍停在
 0.3.16（历史遗留，非本次引入），不影响发布，后续 `npm install` 会自行刷新。
 
-## 0.3.22 (2026-11-26)
-
-**设置卡底栏 Star 快车道：★ 直接打开仓库页（不再只静默收起），隐藏独立成 ×。**
-
-- 新增 `src/client/star-row-copy.ts`（由 `_tools/star-row/sync.mjs` 从 kit 真源生成，禁手改）：GitHub 图标 + owner/repo 链接 ｜ 求星话术 ｜ ★ CTA ｜ × 隐藏。
-- **修 S 档旧缺陷**：点 ★ 此前写成 `starDismiss()`，与「别打扰我」合流，仓库页一次都没打开过。现在 ★ 走锚点 click 打开 `REPO_URL`（不写 dismissed），× 才写 `dsh.star.<ns>.dismissed=1` 并收话术与两钮；链接段永留。
-- 真源 `STAR:EXTENDED` 段单源维护，A/L 档副本由 sync 整段剥除，已发布 A/L 仓零 diff。
-- 文案 10 语按 `documentElement.lang` 前缀自选，不依赖宿主 locale 服务；样式只走 `--dsw-alias-*` 令牌与 `currentColor`，零硬色。
-- 契约测试改写：旧断言「点 ★ 只收话术」本身把缺陷锁成了契约，改为「★ 打开仓库页且不写 dismissed / × 才隐藏」。
-
-## 0.3.21 (2026-11-22)
-> 连接器卡片可读性：400 条 grant 的 chip 墙压掉整张卡的重点，连接器名也偏小。纯 UI 发版，授权判定零改动。
-- **授权工具列表默认折叠**（`src/client/index.ts` `ConnectorCard`）：`toolPermissions` 的 chip 列表从 policyLine 内联改为独立折叠块，默认收起；按钮常显计数「工具授权 (N) 放行 A · 审查 B」，展开后列表限高 180px 内部滚动（点击 chip 仍是撤销单条授权）。展开状态由 `ConnectorManager` 按连接器 id 持有，卡片本身无状态。
-- **工具栏「全部展开 / 全部折叠」**：一次点击翻转所有连接器的工具列表（无连接器时不渲染）。
-- **权限面板工具行默认折叠**：`PermissionPanel` 的工具行（每工具一行＋描述）收进「工具列表 (N) ▾」，展开后限高 420px 滚动；手动加工具名输入框与判据徽标位置不变。
-- **连接器名放大**（`CONNECTOR_NAME`，`src/client/index.ts`）：名称 12px → 15px（等宽 + 600 字重保持不变），并加 `maxWidth: min(360px, 100%)` + 省略号 + `title` 全名——长 id 只会截断，不会把传输方式 / 目标 / 探活徽标挤出这一行，以后新装的 MCP 名字再长也撑不破卡片。
-- 新增 i18n 键：`toolsGrants` / `grantsNone` / `grantAllowShort` / `toolList` / `expand` / `collapse` / `expandAll` / `collapseAll`（zh + en）。
-- 门禁：`tsc --noEmit` 0 error；vitest 146/146；`tsdown` 构建通过。
-
 ## 0.3.18 (2026-11-14)
 > 宿主声明改有界区间（版本上下限改造）。纯元数据发版，代码零改动。
 - **`engines.dsh` 区间化**：顶层 `engines.dsh` 与历史写点 `dsh.engines.dsh` 两处由逐 10 档 rc 枚举改为 `>=0.1.7-rc.1 <0.3.0`（下限＝原枚举起点，0.1.6 及以下仍被拒；上限不含 0.3 线），0.2.x 线上后续 rc 无需重发版即可安装。
@@ -223,45 +354,6 @@ npm deprecate "dsh-mcp-registry@0.3.25" "重复版本：内容与 0.3.26 完全�
 - vitest 146/146 绿；V1/V3/V4/V6a 过门。
 
 - i18n: add Portuguese (pt-BR) locale — package metadata face and README mirror.
-
-## 0.3.16 (2026-11-02)
-
-> 局域网明文 HTTP 放行闸门（issue #2）。默认姿态不变：`plainHttpAllowlist` 缺省空数组时与旧行为逐字节一致。
-> （0.3.15 已被上一个 family-card 修复占用并发到 `dsh-0.2.0` 标签，本次特性顺延至 0.3.16。）
-
-- **新 volatile 配置 `plainHttpAllowlist`**（`src/config.ts`）：授予指定主机走非回环明文 http——精确主机 / IPv4 CIDR（前缀不得宽于 `/8`）/ 单标签通配 `*.suffix`。
-- **新纯模块 `src/core/plain-http.ts`**：单一判定源（`isLoopbackHost` 从 `model.ts` 搬入并 re-export），匹配顺序 回环→地板→精确→CIDR→通配；`169.254.0.0/16`（含 `169.254.169.254`）与 `0.0.0.0` 为硬地板，白名单不可覆盖；非法条目带因报错。
-- **执行点从一处变两处**：写入时 `normalizeConnectorInput`（`model.ts`）早报错 + 新增错误码 `http-plain-forbidden`；运行期建会话时 `McpBridge.assertPlainHttpAllowed`（`bridge.ts`，在 `getSession`/`doProbe` 两径）**强制**——真边界，因为 `store.load()` 不重跑写入校验，手写 registry.json 以前能绕过。拒绝时 `McpTransportError('http-plain-not-allowed')` 且不发出网络请求。
-- **贯通**：`store.add` 可选第二参 / `importMcpJson` 可选字段 / `McpRegDeps`、`GatewayDeps`、`BridgeConfig` 各增 getter；`index.ts` 从 volatile config 接线（热生效，无需重启）。
-- **可见性**：非回环明文连接器行新增琥珀徽标「明文 HTTP（白名单放行）」（`src/client/index.ts`）；回环/https/stdio 不显示。
-- **测试**：新增 31 例（纯模块 21 + bridge 运行期 4 + model 3 + import 1 + command 1 + surface-http 1）；基线 112 例零改动仍通过 → 全量 143 passed。tsc 0 error / eslint 0 error。
-
-## 0.3.12 (2026-10-27)
-
-> 无行为变更。在 0.3.11 基础上把质量门禁从“红但存量”拉回真绿，使发布态与仓库态一致。
-
-- `src/index.ts`：去掉 `nativeIndex` 分支里 `visible` 的冗余初始值（`no-useless-assignment`）；两层 `try/catch` 已覆盖赋值，语义不变。
-- `tests/surface-http.test.ts`：假网关的响应体从 `body: any` 改为显式 `GatewayBody` 接口（`no-explicit-any`），`out` 改 `const`（`prefer-const`）；`row?.toolPermissions` 显式处理未找到行。
-- 效果：`eslint src tests` 由 3 error 转为 **0 error**（这 3 处在 `4a43f67` 上即存在），与 tsc 0 error / vitest 110/110 一起构成完整门禁。
-- 双清单 `package.json` / `dsh-plugin.json` 同步至 **0.3.12**（避免 0.3.10 那类漏同步）。
-
-## 0.3.11 (2026-10-27)
-
-> 0.3.10 已发布但作废（勿用）：包内 `dsh-plugin.json` 的 `version` 仍为 `0.3.9`，与 `package.json` 未同串。0.3.11 仅补齐双清单同步，代码与 0.3.10 一致。
-
-### 修复（issue #1，报告者 shaomou-pek）
-
-- **`/mcp-reg` 任何子命令在真宿主报 `command "mcp-reg" returned unknown result kind "text"`**：宿主 `packages/interaction/commands` 的 `normalizeResult` 只接受 `success` / `error`（该契约自 0.1.7-rc.2 至 0.2.1-rc.3 逐条一致，非宿主回归），而 `src/surface/command.ts` 成功路径一直返回 `kind: 'text'`——自 0.3.0 引入该命令面起，它**从未在真宿主上成功执行过一次**（副作用先落地、返回值这步才抛错，使用者会误判失败而重复执行）。现改为判别联合 `{kind:'success';text?} | {kind:'error';text}`，成功路径返回 `success`；并新增 `failureText()` 保证 `error.text` trim 后非空（宿主对空文案会二次抛错）。
-- **`mcp-reg probe` 对 stdio 连接器恒显示 `unknown server (protocol ?)`**：`src/client/stdio-client.ts` 的 `initialize()` 把握手结果写进 `this.info` 却**没有 return**（返回 `Promise<void>`），而 `bridge.doProbe()` 读的是返回值。现与 `http-client` 对齐返回 `this.info`；`SessionLike.initialize` 同时去掉 `| void`，使“吞掉身份”的实现改为在 `tsc` 阶段报错而非运行时静默。
-
-### 测试策略变更（防同类漂移复发）
-
-- 上述两处缺陷都**不是**偶发：`tests/command.test.ts` 手搓 `register` mock 从不经过宿主校验，且 mock 类型把 `kind` 写成宽 `string`；`tests/bridge.test.ts` 的假会话默认返回 `{serverName:'fake'}`，比真实现（返回 void）更“正确”。两层假绿让缺陷活了 8 个版本。
-- 新增 `hostNormalize()`——宿主 `normalizeResult` 的等价复刻（三条 throw 文案逐字对齐），所有子命令（含异步 `probe` 分支）结果均须过它；新增 `tests/stdio-initialize.test.ts`，用 `node -e` 内联假 MCP server 起**真子进程**，经真实 `McpStdioSession` 与 `McpBridge.probe()` 断言身份回显。反向验证：把 `success` 改回 `text` 时新用例必红。
-- typecheck 0 错；vitest **110/110**（新增 5 例）；tsdown build 产物 `kind:"text"` 计数 0。`eslint` 仍有 3 处**存量**报错（`src/index.ts:168`、`tests/surface-http.test.ts:30/52`，HEAD 上同样红，与本改动无关）。
-- 双清单 `package.json` / `dsh-plugin.json` 同步至 **0.3.11**（0.3.10 发版时漏改后者，故重发）。
-
-0.3.8: host enumeration addendum for DSH 0.2.1-rc.3 (declaration-only bump; contract plane zero diff).
 
 ## 0.3.7 (2026-10-18)
 
@@ -439,3 +531,4 @@ peer 放行版（`>=0.1.7-rc.1 <0.1.8-0 || >=0.2.0-rc.1 <0.3.0-0`），但未修
 - `/mcp-reg probe|call` 依赖宿主 await 命令 handler；严格同步宿主无回显。
 - 无 OAuth、无 SSE 旧传输、无自动探活循环、无物理删除、无客户端 UI 卡片。
 - stdio 子进程在连接器 disable 后不主动回收（重启插件回收）。
+
