@@ -1,0 +1,693 @@
+/**
+ * dsh-mcp-registry — page assembly (0.3.65 slice).
+ *
+ * Six tabs, one state machine, no second truth: every tab renders a gateway
+ * response through the pure view of the same name, so the page can never claim
+ * a verdict the execution seam would not reach.
+ *
+ * Two contracts shape this module:
+ * - **DOM-direct.** `createPanel` builds a plain node that the seat appends
+ *   inside its React wrapper; a repaint replaces that node's children. Nothing
+ *   here needs React, so the client bundle keeps its one framework dependency.
+ * - **The caret survives a repaint.** The search boxes are controlled, so every
+ *   `input` event repaints; the focused field is re-found by tag + class +
+ *   placeholder and its selection restored. Without that the box would blur on
+ *   each keystroke.
+ */
+import { t } from './i18n.ts'
+import { CLASS } from './theme.ts'
+import {
+  ErrorState,
+  LoadingState,
+  NARROW_BREAKPOINT,
+  PageShell,
+  h,
+  render,
+  type DocLike,
+  type TabSpec,
+  type VNode,
+} from './shell.ts'
+import type { Row, StatusSnapshot } from './store.ts'
+import { Connectors, type ConnectorRow, type SortKey, type StatusFilter } from './views/connectors.ts'
+import {
+  Diagnostics,
+  countPhases,
+  type DiagnosticsRow,
+  type PhaseFilter,
+  type ProbeDetailLike,
+} from './views/diagnostics.ts'
+import { Io, planImport, type ImportPlan, type IoRow } from './views/io.ts'
+import { Overview, type OverviewRow } from './views/overview.ts'
+import {
+  Policy,
+  draftOf,
+  guardCommit,
+  patchOf,
+  withGrant,
+  withMode,
+  withTrust,
+  type Grant,
+  type PermissionMode,
+  type PermitConnector,
+  type PolicyDraft,
+} from './views/policy.ts'
+import { Settings } from './views/settings.ts'
+import { Tools, type ToolRow, type ToolStatusFilter } from './views/tools.ts'
+
+export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
+export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
+
+const TAB_LABEL: Record<PanelTab, string> = {
+  overview: 'tabOverview', connectors: 'tabConnectors', tools: 'tabTools',
+  policy: 'tabPolicy', diagnostics: 'tabDiagnostics', settings: 'tabSettings',
+}
+const TAB_ICON: Record<PanelTab, string> = {
+  overview: '◇', connectors: '⇄', tools: '⌕', policy: '⚖', diagnostics: '⚕', settings: '⚙',
+}
+
+export interface TabCounts { connectors?: number; tools?: number; down?: number }
+
+/** The tab strip; the badges are the live counts, never guesses. */
+export function tabSpecs(counts: TabCounts = {}): TabSpec[] {
+  return PANEL_TABS.map((id) => ({
+    id,
+    label: t(TAB_LABEL[id]),
+    icon: TAB_ICON[id],
+    count: id === 'overview' || id === 'connectors'
+      ? counts.connectors
+      : id === 'tools'
+        ? counts.tools
+        : id === 'diagnostics'
+          ? counts.down
+          : undefined,
+  }))
+}
+
+/** `status` response → snapshot. A damaged file keeps its reason, never a blank. */
+export function statusOf(value: unknown, previous?: StatusSnapshot<Row>): StatusSnapshot<Row> {
+  const raw = (value ?? {}) as Record<string, unknown>
+  const rows = Array.isArray(raw.connectors) ? (raw.connectors as Row[]) : []
+  return {
+    rows,
+    damaged: raw.damaged === true ? String(raw.damageReason ?? 'damaged') : null,
+    error: null,
+    staleAt: null,
+    loading: false,
+    revision: (previous?.revision ?? 0) + 1,
+  }
+}
+
+/** A failed call keeps the previous good rows and says so (fail-loud, not blank). */
+export function failedSnapshot<T extends Row>(previous: StatusSnapshot<T>, message: string, at: number): StatusSnapshot<T> {
+  return { ...previous, error: message, staleAt: at, loading: false, revision: previous.revision + 1 }
+}
+
+export type PanelApi = (method: string, body?: Record<string, unknown>) => Promise<any>
+
+export interface PanelDeps {
+  api: PanelApi
+  doc?: DocLike
+  now?: () => number
+  /** The host configForms handle for this namespace; undefined without one. */
+  scope?: () => any
+  onClose?: () => void
+}
+
+export interface PanelHandle {
+  /** The node the seat appends inside its wrapper. */
+  node: any
+  tab(): PanelTab
+  refresh(): Promise<void>
+  destroy(): void
+}
+
+interface PanelState {
+  tab: PanelTab
+  ioOpen: boolean
+  connectors: StatusSnapshot<ConnectorRow>
+  tools: StatusSnapshot<ToolRow>
+  notice: string
+  probing: string[]
+  sweeping: boolean
+  query: string
+  filter: StatusFilter
+  sort: SortKey
+  pendingRemove: string | null
+  expanded: string[]
+  toolQuery: string
+  toolConnector: string
+  toolFilter: ToolStatusFilter
+  toolExpanded: string | null
+  phase: PhaseFilter
+  selected: string | null
+  draft: PolicyDraft | null
+  policyTools: string[]
+  conflict: string | null
+  advancedOpen: boolean
+  importText: string
+  plan: ImportPlan | null
+  applying: boolean
+  applied: { added: number; updated: number; skipped: number } | null
+  exportText: string
+  copied: boolean
+  details: Record<string, ProbeDetailLike>
+}
+
+const EMPTY: StatusSnapshot<Row> = { rows: [], damaged: null, error: null, staleAt: null, loading: true, revision: 0 }
+
+function messageOf(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return typeof error === 'string' ? error : t('stateError')
+}
+
+function initialState(): PanelState {
+  return {
+    tab: 'overview',
+    ioOpen: false,
+    connectors: { ...EMPTY, rows: [] },
+    tools: { ...EMPTY, rows: [] },
+    notice: '',
+    probing: [],
+    sweeping: false,
+    query: '',
+    filter: 'all',
+    sort: 'none',
+    pendingRemove: null,
+    expanded: [],
+    toolQuery: '',
+    toolConnector: '',
+    toolFilter: 'all',
+    toolExpanded: null,
+    phase: 'all',
+    selected: null,
+    draft: null,
+    policyTools: [],
+    conflict: null,
+    advancedOpen: false,
+    importText: '',
+    plan: null,
+    applying: false,
+    applied: null,
+    exportText: '',
+    copied: false,
+    details: {},
+  }
+}
+
+/** Build the page. The seat appends `node`; every action repaints it. */
+export function createPanel(deps: PanelDeps): PanelHandle {
+  const doc = deps.doc ?? (globalThis as { document?: DocLike }).document
+  const now = deps.now ?? (() => Date.now())
+  const node = doc ? doc.createElement('div') : null
+  const state = initialState()
+  const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
+
+  function set(patch: Partial<PanelState>): void {
+    Object.assign(state, patch)
+    paint()
+  }
+
+  function message(text: string): void {
+    set({ notice: text })
+  }
+
+  function counts(): TabCounts {
+    const phases = countPhases(state.connectors.rows as unknown as DiagnosticsRow[])
+    return {
+      connectors: state.connectors.rows.length,
+      tools: state.tools.rows.length,
+      down: phases.down,
+    }
+  }
+
+  function scopeSnapshot(): any {
+    const scope = deps.scope?.()
+    try {
+      return scope && typeof scope.getSnapshot === 'function' ? scope.getSnapshot() : null
+    } catch { return null }
+  }
+
+  // ── the six tabs ──────────────────────────────────────────────────────────
+  function overviewBody(): VNode {
+    return Overview({
+      snapshot: state.connectors as unknown as StatusSnapshot<OverviewRow>,
+      probing: state.sweeping,
+      onProbeAll: function (): void { void sweep() },
+      onImport: openIo,
+      onRefresh: function (): void { void refresh() },
+    })
+  }
+
+  function connectorsBody(): VNode {
+    return Connectors({
+      snapshot: state.connectors,
+      query: state.query,
+      status: state.filter,
+      sort: state.sort,
+      onQuery: function (next: string): void { set({ query: next }) },
+      onStatus: function (next: StatusFilter): void { set({ filter: next }) },
+      onSort: function (next: SortKey): void { set({ sort: next }) },
+      onClearFilters: function (): void { set({ query: '', filter: 'all', sort: 'none' }) },
+      onRefresh: function (): void { void refresh() },
+      onProbe: function (id: string): void { void probe(id) },
+      onToggle: function (id: string, on: boolean): void { void act(on ? 'enable' : 'disable', { id }) },
+      onArmRemove: function (id: string | null): void { set({ pendingRemove: id }) },
+      pendingRemove: state.pendingRemove,
+      onRemove: function (id: string): void {
+        const armed = state.pendingRemove === id
+        set({ pendingRemove: null })
+        if (armed) void act('remove', { id })
+      },
+      expanded: state.expanded,
+      onToggleExpand: function (id: string): void {
+        const open = state.expanded.includes(id)
+        set({ expanded: open ? state.expanded.filter((x) => x !== id) : [...state.expanded, id] })
+      },
+      probing: state.probing,
+    })
+  }
+
+  function toolsBody(): VNode {
+    return Tools({
+      snapshot: state.tools,
+      query: state.toolQuery,
+      connector: state.toolConnector,
+      status: state.toolFilter,
+      expanded: state.toolExpanded,
+      now: now(),
+      onQuery: function (value: string): void {
+        Object.assign(state, { toolQuery: value })
+        paint()
+        void refreshTools()
+      },
+      onConnector: function (id: string): void {
+        Object.assign(state, { toolConnector: id })
+        paint()
+        void refreshTools()
+      },
+      onStatus: function (status: ToolStatusFilter): void {
+        Object.assign(state, { toolFilter: status })
+        paint()
+        void refreshTools()
+      },
+      onExpand: function (id: string | null): void { set({ toolExpanded: id }) },
+    })
+  }
+
+  function policyBody(): VNode {
+    return Policy({
+      snapshot: state.connectors as unknown as StatusSnapshot<PermitConnector>,
+      selected: state.selected,
+      draft: state.draft,
+      tools: state.policyTools,
+      evidence: {},
+      conflict: state.conflict,
+      onSelect: selectPolicy,
+      onMode: function (mode: PermissionMode): void {
+        if (state.draft) set({ draft: withMode(state.draft, mode) })
+      },
+      onTrust: function (value: boolean): void {
+        if (state.draft) set({ draft: withTrust(state.draft, value) })
+      },
+      onGrant: function (tool: string, grant: Grant): void {
+        if (state.draft) set({ draft: withGrant(state.draft, tool, grant) })
+      },
+      onSubmit: submitPolicy,
+      onDiscard: function (): void { set({ draft: null, conflict: null }) },
+    })
+  }
+
+  function diagnosticsBody(): VNode {
+    return Diagnostics({
+      snapshot: state.connectors as unknown as StatusSnapshot<DiagnosticsRow>,
+      phase: state.phase,
+      now: now(),
+      onPhase: function (phase: PhaseFilter): void { set({ phase }) },
+      onProbe: function (id: string): void { void probe(id) },
+      onProbeAll: function (): void { void sweep() },
+    })
+  }
+
+  function settingsBody(): VNode {
+    const scope = deps.scope?.()
+    const snapshot = scopeSnapshot()
+    return Settings({
+      value: (snapshot && snapshot.value) || {},
+      writable: Boolean(snapshot) && snapshot.writable === true,
+      scopeReady: Boolean(scope && typeof scope.set === 'function'),
+      advancedOpen: state.advancedOpen,
+      status: sync,
+      onSet: setField,
+      onToggleAdvanced: function (open: boolean): void { set({ advancedOpen: open }) },
+    })
+  }
+
+  function ioBody(): VNode {
+    return h('div', { class: CLASS.root, 'data-page': 'io' },
+      h('div', { class: CLASS.toolbar },
+        h('button', {
+          type: 'button',
+          class: CLASS.chip,
+          'data-action': 'io-back',
+          onClick: closeIo,
+        }, t('panelBack')),
+      ),
+      Io({
+        importText: state.importText,
+        onImportText: function (next: string): void { set({ importText: next, plan: null }) },
+        onValidate: validateIo,
+        plan: state.plan,
+        onApply: applyIo,
+        applying: state.applying,
+        applied: state.applied,
+        exportText: state.exportText,
+        onCopy: copyExport,
+        copied: state.copied,
+      }),
+    )
+  }
+
+  function body(): VNode {
+    if (state.ioOpen) return ioBody()
+    if (state.tab === 'settings') return settingsBody()
+    if (state.tab === 'tools') return toolsBody()
+    if (state.connectors.loading && state.connectors.rows.length === 0) return LoadingState({ label: t('stateLoading') })
+    if (state.connectors.error && state.connectors.rows.length === 0) {
+      return ErrorState({
+        message: state.connectors.error,
+        onRetry: function (): void { void refresh() },
+        retryLabel: t('retry'),
+      })
+    }
+    if (state.tab === 'connectors') return connectorsBody()
+    if (state.tab === 'policy') return policyBody()
+    if (state.tab === 'diagnostics') return diagnosticsBody()
+    return overviewBody()
+  }
+
+  function tree(): VNode {
+    const narrow = typeof (globalThis as { innerWidth?: number }).innerWidth === 'number'
+      && (globalThis as { innerWidth?: number }).innerWidth! <= NARROW_BREAKPOINT
+    const children: VNode[] = [body()]
+    if (state.notice) {
+      children.unshift(h('div', { class: CLASS.state, 'data-state': 'notice', role: 'status' },
+        h('p', { class: CLASS.stateMsg }, state.notice)))
+    }
+    return PageShell({
+      title: t('panelTitle'),
+      subtitle: t('panelSubtitle'),
+      tabs: tabSpecs(counts()),
+      active: state.tab,
+      onTab: switchTab,
+      onClose: deps.onClose,
+      fill: true,
+      narrow,
+      children,
+    })
+  }
+
+  // ── focus across a repaint ────────────────────────────────────────────────
+  interface Focus { tag: string; cls: string; extra: string; start: number | null }
+
+  function focused(docLike: any): Focus | null {
+    const el = docLike?.activeElement
+    if (!el || typeof el.tagName !== 'string') return null
+    const tag = el.tagName.toLowerCase()
+    if (tag !== 'input' && tag !== 'textarea') return null
+    const extra = typeof el.getAttribute === 'function'
+      ? String(el.getAttribute('placeholder') ?? el.getAttribute('data-action') ?? '')
+      : ''
+    return { tag, cls: String(el.className ?? ''), extra, start: typeof el.selectionStart === 'number' ? el.selectionStart : null }
+  }
+
+  function restore(root: any, focus: Focus | null): void {
+    if (!focus || typeof root.querySelectorAll !== 'function') return
+    const nodes = root.querySelectorAll(focus.tag) as any[]
+    for (const candidate of nodes) {
+      if (String(candidate.className ?? '') !== focus.cls) continue
+      const extra = typeof candidate.getAttribute === 'function'
+        ? String(candidate.getAttribute('placeholder') ?? candidate.getAttribute('data-action') ?? '')
+        : ''
+      if (extra !== focus.extra) continue
+      if (typeof candidate.focus === 'function') candidate.focus()
+      if (focus.start !== null && typeof candidate.setSelectionRange === 'function') {
+        candidate.setSelectionRange(focus.start, focus.start)
+      }
+      return
+    }
+  }
+
+  function paint(): void {
+    if (!doc || !node || typeof node.replaceChildren !== 'function') return
+    const focus = focused(doc)
+    node.replaceChildren(render(tree(), doc))
+    restore(node, focus)
+  }
+
+  // ── data flow ─────────────────────────────────────────────────────────────
+  async function refresh(): Promise<void> {
+    if (state.connectors.rows.length === 0) {
+      state.connectors = { ...state.connectors, loading: true }
+      paint()
+    }
+    try {
+      const value = await deps.api('status')
+      state.connectors = statusOf(value, state.connectors) as StatusSnapshot<ConnectorRow>
+    } catch (error) {
+      state.connectors = failedSnapshot(state.connectors, messageOf(error), now())
+    }
+    paint()
+  }
+
+  async function refreshTools(): Promise<void> {
+    try {
+      const value = await deps.api('tools-search', {
+        query: state.toolQuery,
+        connector: state.toolConnector || undefined,
+        status: state.toolFilter === 'all' ? undefined : state.toolFilter,
+      })
+      const rows = value && Array.isArray(value.rows) ? (value.rows as ToolRow[]) : []
+      state.tools = {
+        rows, damaged: null, error: null, staleAt: null, loading: false,
+        revision: state.tools.revision + 1,
+      }
+    } catch (error) {
+      state.tools = failedSnapshot(state.tools, messageOf(error), now())
+    }
+    paint()
+  }
+
+  async function loadPolicyTools(): Promise<void> {
+    const id = state.selected
+    if (!id) return
+    try {
+      const value = await deps.api('tools', { id })
+      const rows = value && Array.isArray(value.tools) ? value.tools : []
+      const names = rows
+        .map((entry: any) => (entry && typeof entry.name === 'string' ? entry.name : ''))
+        .filter((name: string) => name !== '')
+      if (state.selected === id) set({ policyTools: names })
+    } catch {
+      if (state.selected === id) set({ policyTools: [] })
+    }
+  }
+
+  async function act(method: string, payload?: Record<string, unknown>): Promise<void> {
+    try {
+      await deps.api(method, payload)
+    } catch (error) {
+      message(messageOf(error))
+    }
+    await refresh()
+  }
+
+  async function probe(id: string): Promise<void> {
+    if (state.probing.includes(id)) return
+    set({ probing: [...state.probing, id] })
+    try {
+      const value = await deps.api('probe', { id })
+      if (value && value.detail && typeof value.detail === 'object') {
+        state.details[id] = value.detail as ProbeDetailLike
+      }
+    } catch (error) {
+      message(messageOf(error))
+    }
+    set({ probing: state.probing.filter((entry) => entry !== id) })
+    await refresh()
+  }
+
+  async function sweep(): Promise<void> {
+    if (state.sweeping) return
+    set({ sweeping: true })
+    for (const row of state.connectors.rows) {
+      if (row.enabled === false) continue
+      try {
+        const value = await deps.api('probe', { id: row.id })
+        if (value && value.detail && typeof value.detail === 'object') {
+          state.details[row.id] = value.detail as ProbeDetailLike
+        }
+      } catch (error) {
+        message(messageOf(error))
+      }
+    }
+    set({ sweeping: false })
+    await refresh()
+  }
+
+  function selectPolicy(id: string): void {
+    const connector = state.connectors.rows.find((row) => row.id === id) as unknown as PermitConnector | undefined
+    set({
+      selected: id,
+      draft: connector ? draftOf(connector) : null,
+      conflict: null,
+      policyTools: [],
+    })
+    void loadPolicyTools()
+  }
+
+  async function submitPolicy(): Promise<void> {
+    const connector = state.connectors.rows.find((row) => row.id === state.selected) as unknown as PermitConnector | undefined
+    if (!connector || !state.draft) {
+      set({ conflict: t('policyNoChange') })
+      return
+    }
+    const guard = guardCommit(connector, connector.updatedAt)
+    if (!guard.ok) {
+      set({ conflict: t(guard.reason === 'stale' ? 'policyConflict' : 'policyNoChange') })
+      return
+    }
+    const patch = patchOf(connector, state.draft)
+    if (!patch) {
+      set({ conflict: t('policyNoChange') })
+      return
+    }
+    try {
+      await deps.api('policy', { id: connector.id, ...patch })
+    } catch (error) {
+      set({ conflict: messageOf(error) })
+      return
+    }
+    set({ draft: null, conflict: null })
+    await refresh()
+  }
+
+  function setField(key: string, value: unknown): void {
+    const scope = deps.scope?.()
+    if (!scope || typeof scope.set !== 'function') {
+      sync[key] = { phase: 'failed', error: t('settingsReadOnly') }
+      paint()
+      return
+    }
+    sync[key] = { phase: 'pending' }
+    paint()
+    Promise.resolve(scope.set(key, value)).then(function (): void {
+      delete sync[key]
+      paint()
+    }).catch(function (error: Error): void {
+      sync[key] = { phase: 'failed', error: messageOf(error) }
+      paint()
+    })
+  }
+
+  function validateIo(): void {
+    const rows = state.connectors.rows as unknown as IoRow[]
+    set({ plan: planImport(state.importText, rows, now()) })
+  }
+
+  function applyIo(): void {
+    const plan = state.plan
+    if (!plan || !plan.ok) {
+      message(t('ioApplyBlocked'))
+      return
+    }
+    set({ applying: true })
+    deps.api('import', { json: state.importText }).then(function (): void {
+      set({ applying: false, applied: plan.counts })
+    }).catch(function (error: Error): void {
+      set({ applying: false })
+      message(messageOf(error))
+    }).then(function (): Promise<void> { return refresh() })
+  }
+
+  function copyExport(text: string): void {
+    const clipboard = (globalThis as { navigator?: { clipboard?: { writeText?: (value: string) => Promise<void> } } }).navigator?.clipboard
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      void clipboard.writeText(text).then(function (): void { set({ copied: true }) }).catch(function (): void { set({ copied: true }) })
+      return
+    }
+    set({ copied: true })
+  }
+
+  function openIo(): void {
+    set({ ioOpen: true, notice: '' })
+    deps.api('export').then(function (value: any): void {
+      set({ exportText: value && typeof value.json === 'string' ? value.json : '' })
+    }).catch(function (error: Error): void { message(messageOf(error)) })
+  }
+
+  function closeIo(): void { set({ ioOpen: false, notice: '' }) }
+
+  function switchTab(id: string): void {
+    const next = (PANEL_TABS as readonly string[]).includes(id) ? (id as PanelTab) : 'overview'
+    set({ tab: next, ioOpen: false, notice: '' })
+    if (next === 'tools') void refreshTools()
+    if (next === 'policy') void loadPolicyTools()
+    if (next === 'overview' || next === 'connectors' || next === 'policy' || next === 'diagnostics') void refresh()
+  }
+
+  paint()
+
+  return {
+    node,
+    tab: function (): PanelTab { return state.tab },
+    refresh,
+    destroy: function (): void { /* no timers, no listeners: the seat drops the node */ },
+  }
+}
+
+// ── gateway transport (the one POST seam every caller shares) ───────────────
+export const API = '/mcp-registry/api'
+export const GATEWAY_TIMEOUT_MS = 8000
+
+/** DOM-free window origin (the CJS build has no DOM lib: bare `location` fails typecheck). */
+export function pageOrigin(): string {
+  try {
+    const loc = (globalThis as { location?: { origin?: string } }).location
+    return loc && loc.origin && loc.origin !== 'null' ? loc.origin : ''
+  } catch { return '' }
+}
+
+/**
+ * Build one gateway call. Desktop shells may not share the web origin
+ * (Electron): a relative URL can hang forever, so the call is bounded by an
+ * abort timer and tries the absolute same-origin URL before the relative path.
+ */
+export function createGateway(): PanelApi {
+  return async function api(method: string, body?: Record<string, unknown>): Promise<any> {
+    const ctrl = new AbortController()
+    const timer = setTimeout(function (): void { ctrl.abort() }, GATEWAY_TIMEOUT_MS)
+    let res: Response
+    try {
+      const init: RequestInit = {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body ?? {}),
+        signal: ctrl.signal,
+      }
+      const origin = pageOrigin()
+      const base = origin ? origin + '/' : undefined
+      try {
+        res = await fetch(base ? new URL('mcp-registry/api/' + method, base) : API + '/' + method, init)
+      } catch (e) {
+        if (!base) throw e
+        res = await fetch(API, init)
+      }
+    } finally { clearTimeout(timer) }
+    const payload: any = await res.json().catch(() => null)
+    if (!payload || typeof payload !== 'object' || payload.ok !== true) {
+      const message = payload && payload.error ? payload.error.message : `HTTP ${res.status}`
+      throw new Error(message)
+    }
+    return payload.value
+  }
+}

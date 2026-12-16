@@ -223,6 +223,7 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   settingsAdvancedShow: { zh: "高级设置（{n} 项）", en: "Advanced settings ({n})" },
   settingsAdvancedHide: { zh: "收起高级设置（{n} 项）", en: "Hide advanced settings ({n})" },
   settingsBasicCount: { zh: "常用 {n} 项", en: "{n} basic settings" },
+  panelBack: { zh: '返回', en: 'Back' },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */
