@@ -125,6 +125,13 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   ovStale: { zh: '上次刷新失败，这里显示的是上一次成功的数据', en: 'Last refresh failed; this is the previous good snapshot' },
   ovDamaged: { zh: '注册表文件损坏（fail-closed）：计数仅为文件内容', en: 'Registry file damaged (fail-closed): counts reflect the file only' },
   probeFailGeneric: { zh: '探活失败', en: 'probe failed' },
+  sortDefault: { zh: '默认顺序', en: 'Source order' },
+  sortName: { zh: '按名称', en: 'By name' },
+  sortState: { zh: '按状态', en: 'By state' },
+  cSort: { zh: '排序', en: 'Sort' },
+  connNoMatch: { zh: '没有匹配的连接器', en: 'No connector matches' },
+  connRemoveHint: { zh: '再点一次「确认删除」才会真正移除该连接器', en: 'Click "Confirm remove" again to actually remove this connector' },
+  connEmptyHint: { zh: '还没有连接器——先在概览页导入，或从工具柜安装一个。', en: 'No connectors yet — import on the overview tab, or install one from the shelf.' },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */
