@@ -1,3 +1,27 @@
+## 0.3.68 (2026-12-17)
+
+**首次使用引导：三步走完就记住，空态不再骗人。**
+
+- `src/client/guide.ts`：`guideState()` 由实时信号（连接数/工具数/探活数）推导当前步，记忆键只记「已完成/已跳过」；`emptyCause()` 把「真的空」与「没有工作区」分成两种空态；`finishGuide()` 幂等——第二次点击返回 `false` 且不重复写入 (`guideProgress`)。
+- 测试：`npx vitest run tests/guide.test.ts`（首用/跳过/完成三态、记忆键只写一次、无工作区不弹引导）。
+- 预发布：BDD 镜像 `bdd/client/guide.feature` 与本切片同 commit；正式版为同构建双发。
+
+## 0.3.69 (2026-12-17)
+
+**键盘：页签、搜索与分层的 Esc，输入框里不抢键。**
+
+- `src/client/keyboard.ts`：`⌘/Ctrl+K` 聚焦工具搜索（输入框内也生效）、`1..6` 切页签（输入框内交给打字）、`Esc` 逐层关闭由面板回答（覆盖层→搜索→页面），`attach()` 只挂一个 `keydown` 监听、`dispose()` 摘掉同一个函数。
+- 测试：`npx vitest run tests/keyboard.test.ts`（三次 Esc 顺序、输入框内不抢键、dispose 后无监听）。
+- 预发布：BDD 镜像 `bdd/client/keyboard.feature` 与本切片同 commit；正式版为同构建双发。
+
+## 0.3.70 (2026-12-17)
+
+**工具详情：参数结构树、来源与缓存时间、裁剪可见。**
+
+- `src/client/views/tool-detail.ts`：`schemaRows()` 把缓存里的 `inputSchema` 走成扁平树（父先子后、深度与宽度有上限、`WeakSet` 挡环、环/裁剪分别标 `data-cyclic`/`data-truncated`），缺失字段统一 `—` 而不猜；`ToolDetail()` 以 `role="region"` 呈现来源连接与缓存年龄；`captureFocus()` 交出一次性的焦点还原。
+- 测试：`npx vitest run tests/tool-detail.test.ts`（三层嵌套、循环引用不死循环、深度裁剪、`—` 缺省、焦点只还原一次）。
+- 预发布：BDD 镜像 `bdd/client/views/tool-detail.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 0.3.67 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/toast.feature` 与本切片同 commit；正式版为同构建双发。

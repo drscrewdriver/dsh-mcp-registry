@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.67",
-  "totalSlices": 38,
+  "to": "0.3.70",
+  "totalSlices": 41,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -479,6 +479,42 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 39,
+      "src": "src/client/guide.ts",
+      "mirror": "bdd/client/guide.feature",
+      "version": "0.3.68",
+      "rcVersion": "0.3.68-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
+      }
+    },
+    {
+      "index": 40,
+      "src": "src/client/keyboard.ts",
+      "mirror": "bdd/client/keyboard.feature",
+      "version": "0.3.69",
+      "rcVersion": "0.3.69-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
+      }
+    },
+    {
+      "index": 41,
+      "src": "src/client/views/tool-detail.ts",
+      "mirror": "bdd/client/views/tool-detail.feature",
+      "version": "0.3.70",
+      "rcVersion": "0.3.70-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],
