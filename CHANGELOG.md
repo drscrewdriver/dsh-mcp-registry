@@ -1,3 +1,11 @@
+## 0.3.71 (2026-12-17)
+
+**席位自愈：宿主后声明的槽位不再把面板丢掉。**
+
+- `src/client/seat-retry.ts`：有界重试引擎。`startRetry(plan, step)` 立即求值一次（已声明槽位的宿主不付等待代价），未 settled 才按 250ms × 40 次上界续试；`stop()` 取消在途定时器，晚到的回调也不再求值；默认调度器带 `unref()`，不让自愈吊住宿主进程。
+- `src/client/seat.ts`：`installSeat` 改为惰性求形。每次 settle 重读 `specDynamic`，`footer` 是暂定形态，`sidebar.panellist` 后到时先拆掉 footer 再注册整页（`page` 终态）；`dispose` 关停重试并注销全部注册。真宿主证据：bundle 已执行但 `.mcr_` 样式 0 条、侧栏无行，根因即一次判形落在宿主声明之前。
+- 测试：`npx vitest run tests/seat.test.ts tests/seat-retry.test.ts`（18 + 4 例：晚声明后注册、footer 升级为 page、预算用尽即停、dispose 后晚到回调不挂载；旧码在首例即失败）。
+- 预发布：BDD 镜像 `bdd/client/seat-retry.feature` 与本切片同 commit；正式版为同构建双发。
 ## 0.3.70 (2026-12-17)
 
 **工具详情：参数结构树、来源与缓存时间、裁剪可见。**
