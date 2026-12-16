@@ -1,5 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createFakeSlots } from './lib/fake-slots.ts'
+import { NS, setLang } from '../src/client/i18n.ts'
+import {
+  DEFAULT_ORDER,
+  DEFAULT_SEAT_ID,
+  FOOTER_SEAT as FOOTER,
+  MAIN_SEAT as MAIN,
+  installSeat,
+  seatKindOf,
+  type LayoutLike,
+} from '../src/client/seat.ts'
 
 const PANEL_SEAT = 'sidebar.panellist'
 const MAIN_SEAT = 'main'
@@ -64,5 +74,132 @@ describe('fake slots harness', () => {
     fake.slots.show(MAIN_SEAT)
     expect(fake.slots.specDynamic(MAIN_SEAT)).toEqual({ name: MAIN_SEAT })
     expect(fake.slots.specDynamic(PANEL_SEAT)).toBeUndefined()
+  })
+})
+
+describe('installSeat', () => {
+  function layout(): LayoutLike & { selectPanel: ReturnType<typeof vi.fn> } {
+    return { selectPanel: vi.fn() as unknown as (id: string | null) => void } as LayoutLike & { selectPanel: ReturnType<typeof vi.fn> }
+  }
+
+  it('registers the main page and the sidebar row when both seats exist', () => {
+    setLang('zh')
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const render = vi.fn(() => 'page-tree')
+    const handle = installSeat({ get: () => fake.slots }, { render })
+    expect(handle.kind).toBe('page')
+    const main = fake.entriesFor(MAIN)
+    const rows = fake.entriesFor(PANEL_SEAT)
+    expect(main).toHaveLength(1)
+    expect(rows).toHaveLength(1)
+    const mainEntry = main[0]!
+    const rowEntry = rows[0]!
+    expect(mainEntry.meta.key).toBe(DEFAULT_SEAT_ID)
+    expect(mainEntry.meta.locale).toBe(NS)
+    expect(rowEntry.meta.id).toBe(mainEntry.meta.key)
+    expect(rowEntry.meta.order).toBe(DEFAULT_ORDER)
+    expect(rowEntry.meta.locale).toBe(NS)
+    expect(fake.labelOf(rowEntry)).toBe('MCP 注册表')
+    setLang('en')
+    expect(fake.labelOf(rowEntry)).toBe('MCP Registry')
+    // The page is registered as a component, never as an eagerly built tree.
+    expect(render).not.toHaveBeenCalled()
+    expect(typeof mainEntry.component).toBe('function')
+    expect((mainEntry.component as () => unknown)()).toBe('page-tree')
+    expect(render).toHaveBeenCalledTimes(1)
+  })
+
+  it('honours a custom id and order', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    installSeat(undefined, { id: 'custom-panel', order: 3, render: () => null, slots: fake.slots })
+    const row = fake.entriesFor(PANEL_SEAT)[0]!
+    expect(row.meta.id).toBe('custom-panel')
+    expect(row.meta.order).toBe(3)
+    expect(fake.entriesFor(MAIN)[0]!.meta.key).toBe('custom-panel')
+  })
+
+  it('opens the page through layout and closes it again', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const panel = layout()
+    const handle = installSeat({ get: () => fake.slots }, { render: () => null, layout: panel })
+    expect(handle.open()).toBe(true)
+    expect(panel.selectPanel).toHaveBeenCalledWith(DEFAULT_SEAT_ID)
+    handle.close()
+    expect(panel.selectPanel).toHaveBeenLastCalledWith(null)
+  })
+
+  it('absorbs the host throw when the main key was never registered', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const throwing: LayoutLike = { selectPanel: () => { throw new Error('unknown main key') } }
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots, layout: throwing })
+    expect(handle.open()).toBe(false)
+    expect(() => { handle.close() }).not.toThrow()
+  })
+
+  it('reports false from open when the host has no layout service at all', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots })
+    expect(handle.open()).toBe(false)
+    expect(() => { handle.close() }).not.toThrow()
+  })
+
+  it('falls back to the footer button on a host line without a panellist', () => {
+    const fake = createFakeSlots([FOOTER])
+    const panel = layout()
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots, layout: panel })
+    expect(handle.kind).toBe('footer')
+    expect(handle.open()).toBe(false)
+    expect(panel.selectPanel).not.toHaveBeenCalled()
+    const entry = fake.entriesFor(FOOTER)[0]!
+    expect(entry.meta.id).toBe(DEFAULT_SEAT_ID)
+    expect(entry.meta.locale).toBe(NS)
+    expect(typeof entry.meta.label).toBe('function')
+  })
+
+  it('registers nothing when no seat is present', () => {
+    const fake = createFakeSlots([])
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots })
+    expect(handle.kind).toBe('none')
+    expect(fake.entries).toHaveLength(0)
+    expect(handle.open()).toBe(false)
+  })
+
+  it('re-reads enabled on every mount so a hidden seat comes back gated', () => {
+    // A capturing slot service lets the test re-run a mount, which is what the
+    // host does whenever a seat is re-shown (the fake runs each mount once).
+    const seats = [MAIN, PANEL_SEAT]
+    const mounts = new Map<string, () => unknown>()
+    const entries: string[] = []
+    const slots = {
+      specDynamic: (name: string) => (seats.includes(name) ? { name } : undefined),
+      inject: (name: string, mount: () => unknown) => { mounts.set(name, mount); return () => { mounts.delete(name) } },
+      register: (meta: { name: string }) => { entries.push(meta.name); return () => {} },
+    }
+    let on = false
+    installSeat(undefined, { render: () => null, enabled: () => on, slots })
+    expect(mounts.size).toBe(2)
+    expect(entries).toHaveLength(0)
+    on = true
+    mounts.get(PANEL_SEAT)!()
+    expect(entries).toEqual([PANEL_SEAT])
+    on = false
+    mounts.get(MAIN)!()
+    expect(entries).toEqual([PANEL_SEAT])
+  })
+
+  it('disposes every registration and stays safe when called twice', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots })
+    expect(fake.entries).toHaveLength(2)
+    handle.dispose()
+    expect(fake.entries).toHaveLength(0)
+    expect(() => { handle.dispose() }).not.toThrow()
+  })
+
+  it('names the seat shape without installing anything', () => {
+    expect(seatKindOf(undefined)).toBe('none')
+    expect(seatKindOf(createFakeSlots([MAIN, PANEL_SEAT]).slots)).toBe('page')
+    expect(seatKindOf(createFakeSlots([MAIN]).slots)).toBe('none')
+    expect(seatKindOf(createFakeSlots([FOOTER]).slots)).toBe('footer')
   })
 })
