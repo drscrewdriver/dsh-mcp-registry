@@ -1,5 +1,5 @@
 # CHANGELOG — dsh-mcp-registry
-## 0.3.54-rc.1 (2026-12-17)
+## 0.3.54 (2026-12-17)
 
 **侧栏面板改造 4/20：状态仓库（合并请求 + 局部更新 + stale 保留）。**
 
@@ -8,13 +8,13 @@
 - `patchRow(id, patch)` 只换一行并只唤醒 `subscribeRow(id)` 的监听者，全表 `subscribe` 与 `revision` 均不动；未知 id 直接忽略（不产生幽灵行）。
 - `damaged`/`damageReason`/`corruptFile` 归一为一句受损提示，不让受损仓库连带把快照置错。
 
-## 0.3.54-rc.1 (2026-12-17)
+## 0.3.54 (2026-12-17)
 
 **侧栏面板改造 2/20：文案与宿主 locale 软读。**
 
 - 新增 `src/client/i18n.ts`：`DICT` 收编设置卡原 74 个键 + 面板新键（页签/搜索/筛选/空载错三态）、`t(key, params)` 支持 `{name}` 插值、`setLang/getLang/detectLang/normalizeLang`。
 - `bindLocale(ctx)` 只经 `ctx.get('locale')` 软读、订阅失败静默降级为内联探测（老宿主不拒载）；`wt` 保留为 `t` 别名。
-- 上一条目（0.3.54-rc.1 设计令牌）随本条目滚动推进，历史见 git log。
+- 上一条目（0.3.54 设计令牌）随本条目滚动推进，历史见 git log。
 
 ## 0.3.26 (2026-12-01)
 
