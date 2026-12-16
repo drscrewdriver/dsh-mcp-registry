@@ -145,6 +145,20 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   ioRedacted: { zh: '已脱敏：env/headers 的值掩码为 ********，authToken 永不导出。', en: 'Redacted: env/headers values mask to ********, authToken is never exported.' },
   ioCopy: { zh: '复制', en: 'Copy' },
   ioCopied: { zh: '已复制', en: 'Copied' },
+  toolsAllow: { zh: '允许', en: 'Allow' },
+  toolsReview: { zh: '待审', en: 'Review' },
+  toolsStatusAll: { zh: '全部', en: 'All' },
+  toolsEmpty: { zh: '还没有工具缓存', en: 'No cached tools yet' },
+  toolsEmptyHint: { zh: '先在「连接」页对某条连接点一次「列工具」，检索只读这份缓存', en: 'List tools on a connector first; this tab only reads that cache' },
+  toolsNoMatch: { zh: '没有匹配的工具', en: 'No matching tool' },
+  toolsNeverListed: { zh: '未列过', en: 'never listed' },
+  toolsCachedSeconds: { zh: '{n} 秒前的缓存', en: 'cached {n}s ago' },
+  toolsCachedMinutes: { zh: '{n} 分钟前的缓存', en: 'cached {n}m ago' },
+  toolsCachedHours: { zh: '{n} 小时前的缓存', en: 'cached {n}h ago' },
+  toolsCachedDays: { zh: '{n} 天前的缓存', en: 'cached {n}d ago' },
+  toolsNoSchema: { zh: '这条工具没有参数 schema', en: 'This tool declares no parameter schema' },
+  toolsRequired: { zh: '必填', en: 'required' },
+  toolsSchemaMore: { zh: '只显示前 {n} 个参数', en: 'showing the first {n} parameters' },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */

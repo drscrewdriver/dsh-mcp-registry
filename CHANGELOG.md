@@ -1,3 +1,13 @@
+## 0.3.60 (2026-12-17)
+
+**侧栏面板改造 8/20：工具页——检索只读缓存，未知裁决一律按待审。**
+
+- 新增 `src/client/views/tools.ts`：`filterToolRows(rows,{query,connector,status})` 是纯函数（工具名/连接 id/来源的大小写不敏感子串），空查询保留全表且不改入参；`connectorIds()` 给筛选芯片一个稳定的首见顺序。
+- `rowStatus()` 对缺失或畸形的 `status` 一律落回 `review`：`allow` 是那个会真的放行工具的声明，未知值不能冒充它；`rowTone()` 与行内徽标共用同一裁决。
+- `schemaFields(schema, limit)` 只读 `properties`，保留前 6 个参数并显式声明「只显示前 N 个」；递归/深嵌套 schema 不展开（否则能渲染到死循环），缺 schema 的行说「这条工具没有参数 schema」而不是留白。
+- `cachedLabel(cachedAt, now)` 把缓存时间渲染成秒/分/时/天里最粗的一档；未列过显示「未列过」，不伪造「0 秒前」。
+- 视图 `Tools({snapshot,query,connector,status,expanded,now,onQuery,onConnector,onStatus,onExpand})`：搜索框 + 三条状态芯片 + 连接芯片（再点一次即取消）+ 行内展开参数；载入/损坏/传输错误都在页签内成态，不白屏。
+- `tests/views-tools.test.ts` 16 例：空过滤器全保留且不改入参、大小写/子串、连接与状态组合筛选、未知裁决落 review、连接芯片首见顺序、缓存粒度与未列过、schema 裁剪与截断声明、畸形 schema 不抛、空态/无匹配/载入/损坏/错误五态、行色调、展开派发、工具栏与连接芯片派发。
 ## 0.3.59 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/surface/aggregate.feature` 与本切片同 commit；正式版为同构建双发。
