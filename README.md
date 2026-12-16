@@ -6,7 +6,7 @@
 
 DSH 插件：**MCP 连接器受治理注册表**。借鉴 [dsh-mcp-connector](https://github.com/duhu2000/dsh-mcp-connector)、[dsh-mcp-panel](https://github.com/PerryLink/dsh-mcp-panel) 的职责边界设计，吸收 openhanako `core/mcp` 的授权模型与已知 bug 教训。
 
-语言：[中文](./README.md) · [Português](./README.pt.md)
+语言：[中文](./README.md) · [Português](./README.pt.md) · [English](./README.en.md)
 
 ## 它做什么
 
@@ -95,7 +95,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 
 ## 版本 ↔ DSH 宿主线
 
-版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.7**：
+版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.70**（`rc` = 0.3.70-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.70` 是本轮逐切片发布的面板线，逐条记录见 [CHANGELOG](./CHANGELOG.md)：
 
 | npm 版本 | dist-tag | 目标 DSH 宿主 | 状态 |
 |---|---|---|---|
@@ -107,7 +107,8 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 | 0.3.3 | `dsh-0.1.7` | `>=0.1.7-rc.1 <0.1.8-0 \|\| >=0.2.0-rc.1 <0.3.0-0` | 0.1.7 线定版 |
 | 0.3.4 / 0.3.5 | `dsh-0.2.0`（= `latest`） | 同上 | 0.2.0 线（MCP 注册表面与连接器管理修复） |
 | **0.3.6** | `dsh-0.2.0`（= `latest`） | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1`（TRIM5 精确枚举） | 0.2.1-rc.1 适配线（五写点同串收窄） |
-| **0.3.7** | `latest` + `dsh-0.2.1-rc.2` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2`（TRIM6 精确枚举） | **当前主推线**（补票 0.2.1-rc.2，五写点同串） |
+| 0.3.7 | `dsh-0.2.1-rc.2` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2`（TRIM6 精确枚举） | 0.2.1-rc.2 线 |
+| **0.3.8 – 0.3.70** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配 |
 
 ## 设计边界（与 dsh-mcp-connector 同一条线）
 
