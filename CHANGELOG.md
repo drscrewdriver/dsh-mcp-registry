@@ -1,4 +1,13 @@
-## 0.3.65 (2026-12-16)
+## 0.3.66-rc.1 (2026-12-17)
+
+- 预发布：BDD 镜像 `bdd/client/entry-location.feature` 与本切片同 commit；正式版为同构建双发。
+
+## 0.3.66 (2026-12-17)
+
+**入口位置：畸形值不再意味着「哪儿都开」，老布尔键一次性迁移。**
+
+- `src/client/entry-location.ts`：`ENTRY_LOCATIONS = ['both','sidebar','settings']`、`normalizeEntryLocation()`（畸形值回 `sidebar`，不抛）、`migrateShowSidebarEntry()`（`true`→`sidebar`/`false`→`settings`，缺席回 `undefined`）、`resolveSidebarVisible()`/`resolveSettingsVisible()`、`openSettingsSection()`（探 `[data-slot="sidebar.settings"]`，缺席静默 `false`）。
+- 测试：`npx vitest run tests/entry-location.test.ts`（六种输入映射 + 旧键迁移 + 无 DOM 不抛）。
 
 - 预发布：BDD 镜像 `bdd/client/panel.feature` 与本切片同 commit；正式版为同构建双发。
 

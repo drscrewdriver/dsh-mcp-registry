@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.65",
-  "totalSlices": 36,
+  "to": "0.3.66",
+  "totalSlices": 37,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -455,6 +455,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 37,
+      "src": "src/client/entry-location.ts",
+      "mirror": "bdd/client/entry-location.feature",
+      "version": "0.3.66",
+      "rcVersion": "0.3.66-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],
