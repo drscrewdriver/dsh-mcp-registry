@@ -201,6 +201,28 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   policyScopeServer: { zh: '服务模式', en: 'server mode' },
   policyScopeConnection: { zh: '连接层', en: 'connection layer' },
   policyScopeDefault: { zh: '默认复核', en: 'default review' },
+  gLazy: { zh: "工具按需加载", en: "Lazy tool loading" },
+  gNet: { zh: "明文 HTTP 授权", en: "Plain http grants" },
+  lazyNativeTools: { zh: "按需加载原生工具", en: "Lazy-load native tools" },
+  lazyNativeToolsDesc: { zh: "把非核心的原生工具 schema 从常驻提示里收起来，改为经 tool_discover / tool_activate 按需揭示；MCP 工具不受影响。默认关闭。", en: "Folds non-core native tool schemas out of the prompt and reveals them via tool_discover / tool_activate. MCP tools are untouched. Off by default." },
+  lazyEagerIndex: { zh: "注入隐藏工具索引", en: "Inject the hidden-tool index" },
+  lazyEagerIndexDesc: { zh: "按需加载开启时生效：开（默认）把隐藏工具的名字与一句话摘要压进提示，模型可直接激活；关则必须先 tool_discover。", en: "With lazy loading on: true (default) puts a name + one-line index of hidden tools in the prompt; false keeps the prompt O(1) and requires tool_discover first." },
+  lazyKeepAlways: { zh: "常驻揭示的工具名", en: "Always-eager tool names" },
+  lazyKeepAlwaysDesc: { zh: "这些原生工具即使在按需加载下也保持常驻声明；留空表示全部收起（列上核心工具可省一轮往返）。", en: "Native tools that stay eagerly declared even under lazy loading. Empty hides every non-registry tool." },
+  lazyDescriptionLimit: { zh: "目录摘要长度上限", en: "Catalog description limit" },
+  lazyDescriptionLimitDesc: { zh: "tool_discover 目录里每条工具描述的最大字符数（超出截断，激活后返回完整 schema）。", en: "Max characters of each description in the tool_discover catalog (full schemas return on activation)." },
+  plainHttpAllowlist: { zh: "明文 HTTP 主机白名单", en: "Plain-http host grants" },
+  plainHttpAllowlistDesc: { zh: "允许明文 http 连接的主机：精确主机名、不超过 /8 的 IPv4 CIDR，或 *.后缀。留空则只允许回环。169.254.0.0/16 与 0.0.0.0 永远不可加入。", en: "Hosts allowed for plain http: exact host, IPv4 CIDR no wider than /8, or *.suffix. Empty keeps loopback-only. 169.254.0.0/16 and 0.0.0.0 can never be listed." },
+  settingsOn: { zh: "已开启", en: "On" },
+  settingsOff: { zh: "已关闭", en: "Off" },
+  settingsReadOnly: { zh: "当前配置只读：宿主尚未允许写入，下面的开关只显示现值。", en: "This config is read-only right now: the host does not allow writes, so the switches only show the current value." },
+  settingsListHint: { zh: "逗号或空格分隔", en: "Comma or space separated" },
+  settingsBadValue: { zh: "存储值不合法，这里显示默认值 {v}", en: "The stored value is invalid; showing the default {v}" },
+  settingsBadValues: { zh: "配置里有 {n} 项存储值不合法，已按默认值显示", en: "{n} stored config values are invalid and shown as defaults" },
+  settingsSyncFailed: { zh: "写回失败：{msg}", en: "Write failed: {msg}" },
+  settingsAdvancedShow: { zh: "高级设置（{n} 项）", en: "Advanced settings ({n})" },
+  settingsAdvancedHide: { zh: "收起高级设置（{n} 项）", en: "Hide advanced settings ({n})" },
+  settingsBasicCount: { zh: "常用 {n} 项", en: "{n} basic settings" },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */
@@ -233,28 +255,6 @@ export function setLang(next: unknown): Lang {
 /** Read the active language. */
 export function getLang(): Lang {
   return lang
-  gLazy: { zh: "工具按需加载", en: "Lazy tool loading" },
-  gNet: { zh: "明文 HTTP 授权", en: "Plain http grants" },
-  lazyNativeTools: { zh: "按需加载原生工具", en: "Lazy-load native tools" },
-  lazyNativeToolsDesc: { zh: "把非核心的原生工具 schema 从常驻提示里收起来，改为经 tool_discover / tool_activate 按需揭示；MCP 工具不受影响。默认关闭。", en: "Folds non-core native tool schemas out of the prompt and reveals them via tool_discover / tool_activate. MCP tools are untouched. Off by default." },
-  lazyEagerIndex: { zh: "注入隐藏工具索引", en: "Inject the hidden-tool index" },
-  lazyEagerIndexDesc: { zh: "按需加载开启时生效：开（默认）把隐藏工具的名字与一句话摘要压进提示，模型可直接激活；关则必须先 tool_discover。", en: "With lazy loading on: true (default) puts a name + one-line index of hidden tools in the prompt; false keeps the prompt O(1) and requires tool_discover first." },
-  lazyKeepAlways: { zh: "常驻揭示的工具名", en: "Always-eager tool names" },
-  lazyKeepAlwaysDesc: { zh: "这些原生工具即使在按需加载下也保持常驻声明；留空表示全部收起（列上核心工具可省一轮往返）。", en: "Native tools that stay eagerly declared even under lazy loading. Empty hides every non-registry tool." },
-  lazyDescriptionLimit: { zh: "目录摘要长度上限", en: "Catalog description limit" },
-  lazyDescriptionLimitDesc: { zh: "tool_discover 目录里每条工具描述的最大字符数（超出截断，激活后返回完整 schema）。", en: "Max characters of each description in the tool_discover catalog (full schemas return on activation)." },
-  plainHttpAllowlist: { zh: "明文 HTTP 主机白名单", en: "Plain-http host grants" },
-  plainHttpAllowlistDesc: { zh: "允许明文 http 连接的主机：精确主机名、不超过 /8 的 IPv4 CIDR，或 *.后缀。留空则只允许回环。169.254.0.0/16 与 0.0.0.0 永远不可加入。", en: "Hosts allowed for plain http: exact host, IPv4 CIDR no wider than /8, or *.suffix. Empty keeps loopback-only. 169.254.0.0/16 and 0.0.0.0 can never be listed." },
-  settingsOn: { zh: "已开启", en: "On" },
-  settingsOff: { zh: "已关闭", en: "Off" },
-  settingsReadOnly: { zh: "当前配置只读：宿主尚未允许写入，下面的开关只显示现值。", en: "This config is read-only right now: the host does not allow writes, so the switches only show the current value." },
-  settingsListHint: { zh: "逗号或空格分隔", en: "Comma or space separated" },
-  settingsBadValue: { zh: "存储值不合法，这里显示默认值 {v}", en: "The stored value is invalid; showing the default {v}" },
-  settingsBadValues: { zh: "配置里有 {n} 项存储值不合法，已按默认值显示", en: "{n} stored config values are invalid and shown as defaults" },
-  settingsSyncFailed: { zh: "写回失败：{msg}", en: "Write failed: {msg}" },
-  settingsAdvancedShow: { zh: "高级设置（{n} 项）", en: "Advanced settings ({n})" },
-  settingsAdvancedHide: { zh: "收起高级设置（{n} 项）", en: "Hide advanced settings ({n})" },
-  settingsBasicCount: { zh: "常用 {n} 项", en: "{n} basic settings" },
 }
 
 /**

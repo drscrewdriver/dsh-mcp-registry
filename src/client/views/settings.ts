@@ -17,7 +17,7 @@
  *    the plain-http grant list sit behind one toggle (closed by default); the
  *    three fields an ordinary user needs never hide.
  */
-import { checkAllowlistEntry, normalizeAllowlist } from '../../core/plain-http.ts'
+import { checkAllowlistEntry, isForbiddenPlainHttpHost, normalizeAllowlist } from '../../core/plain-http.ts'
 import { t } from '../i18n.ts'
 import { CLASS } from '../theme.ts'
 import { h, txt, type VNode } from '../shell.ts'
@@ -110,6 +110,12 @@ export function parseList(raw: string): string[] {
 
 export type Coerce = { ok: true; value: FieldValue } | { ok: false; error: string }
 
+/** One grant entry names a host on the never-plaintext floor. */
+export function isForbiddenEntry(entry: string): boolean {
+  const base = entry.startsWith('*.') ? entry.slice(2) : entry.split('/')[0] ?? entry
+  return isForbiddenPlainHttpHost(base)
+}
+
 /**
  * Validate one edit. A refusal carries the reason; nothing here ever invents a
  * value (no clamping, no boolean-from-string), because a repaired write hides a
@@ -139,6 +145,9 @@ export function coerce(field: SettingsField, raw: unknown): Coerce {
   for (const entry of entries) {
     const check = checkAllowlistEntry(entry)
     if (check.ok !== true) return { ok: false, error: 'forbidden-entry:' + String(entry) }
+    // Shape is not enough: the never-plaintext floor is enforced separately at the
+    // connect seam, so the page asks the same floor before it offers to write.
+    if (isForbiddenEntry(check.entry)) return { ok: false, error: 'forbidden-entry:' + check.entry }
   }
   return { ok: true, value: normalizeAllowlist(entries) }
 }

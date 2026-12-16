@@ -96,22 +96,26 @@ describe('settings — defaults mirror the host config', () => {
   it('matches the fallbacks src/index.ts computes for an absent value', () => {
     // Numbers: the page must show the same fallback the host would clamp to.
     for (const f of settingFields().filter((x) => x.kind === 'num')) {
-      expect(indexSrc).toContain('clampNumber(config.' + f.k + ', ' + String(f.min) + ', ' + String(f.max) + ', ' + String(f.def) + ')')
+      // index.ts writes the literals with digit separators (30_000), so compare
+      // the same text with separators and spaces removed.
+      const flat = indexSrc.replace(/[\s_]/g, '')
+      const expected = ('clampNumber(config.' + f.k + ',' + [f.min, f.max, f.def].map(String).join(',') + ')').replace(/[\s_]/g, '')
+      expect(flat).toContain(expected)
     }
     // Booleans: '!= false' means the fallback is true; '=== true' means false.
     expect(DEFAULTS.enabled).toBe(true)
-    expect(indexSrc).toContain('enabled: config.enabled !== false')
+    expect(indexSrc.replace(/[\s_]/g, '')).toContain('enabled:config.enabled!==false')
     expect(DEFAULTS.lazyNativeTools).toBe(false)
-    expect(indexSrc).toContain('lazyNativeTools: config.lazyNativeTools === true')
+    expect(indexSrc.replace(/[\s_]/g, '')).toContain('lazyNativeTools:config.lazyNativeTools===true')
     expect(DEFAULTS.lazyEagerIndex).toBe(true)
-    expect(indexSrc).toContain('lazyEagerIndex: config.lazyEagerIndex !== false')
+    expect(indexSrc.replace(/[\s_]/g, '')).toContain('lazyEagerIndex:config.lazyEagerIndex!==false')
     // Lists: the host normalizes, so an absent list is the empty list.
     expect(DEFAULTS.lazyKeepAlways).toEqual([])
     expect(DEFAULTS.plainHttpAllowlist).toEqual([])
-    expect(indexSrc).toContain('lazyKeepAlways: normalizeKeepAlways(config.lazyKeepAlways)')
-    expect(indexSrc).toContain('plainHttpAllowlist: normalizeAllowlist(config.plainHttpAllowlist)')
+    expect(indexSrc.replace(/[\s_]/g, '')).toContain('lazyKeepAlways:normalizeKeepAlways(config.lazyKeepAlways)')
+    expect(indexSrc.replace(/[\s_]/g, '')).toContain('plainHttpAllowlist:normalizeAllowlist(config.plainHttpAllowlist)')
     // The select falls back through the same normalizer the host applies.
-    expect(indexSrc).toContain('defaultPermissionMode: normalizePermissionMode(config.defaultPermissionMode)')
+    expect(indexSrc.replace(/[\s_]/g, '')).toContain('defaultPermissionMode:normalizePermissionMode(config.defaultPermissionMode)')
     expect(DEFAULTS.defaultPermissionMode).toBe('review-all')
   })
 })
@@ -268,7 +272,8 @@ describe('settings — rendering', () => {
     ;(byAttr(guarded, 'data-toggle', 'enabled')[0]!.props.onClick as () => void)()
     expect(called).toBe(false)
     const late = Settings({ value: {}, scopeReady: false })
-    expect(text(late)).toContain('Config is not available yet')
+    // The copy comes from the shared cfgUnavailable key, not a private string.
+    expect(text(late)).toContain('Config fields unreadable')
   })
 
   it('renders a grant list as the parsed entries', () => {
