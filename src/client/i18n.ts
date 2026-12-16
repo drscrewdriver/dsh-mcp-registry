@@ -132,6 +132,19 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   connNoMatch: { zh: '没有匹配的连接器', en: 'No connector matches' },
   connRemoveHint: { zh: '再点一次「确认删除」才会真正移除该连接器', en: 'Click "Confirm remove" again to actually remove this connector' },
   connEmptyHint: { zh: '还没有连接器——先在概览页导入，或从工具柜安装一个。', en: 'No connectors yet — import on the overview tab, or install one from the shelf.' },
+  ioValidate: { zh: '校验', en: 'Validate' },
+  ioApply: { zh: '应用导入', en: 'Apply import' },
+  ioNotValidated: { zh: '还没有校验——粘贴 mcpServers JSON 后点「校验」。', en: 'Not validated yet — paste mcpServers JSON, then Validate.' },
+  ioApplyBlocked: { zh: '校验未通过，整份输入被拒绝，不会写入任何连接器。', en: 'Validation failed; the whole input is rejected and nothing is written.' },
+  ioAdded: { zh: '新增', en: 'added' },
+  ioUpdated: { zh: '更新', en: 'updated' },
+  ioSkipped: { zh: '跳过', en: 'skipped' },
+  ioNothingToDo: { zh: '这份输入没有可导入的条目。', en: 'This input has nothing to import.' },
+  ioConflict: { zh: '同 id 但目标不同——保留本地，不覆盖', en: 'same id, different target — local row kept, not overwritten' },
+  ioApplied: { zh: '已应用：新增 {added}／更新 {updated}／跳过 {skipped}', en: 'Applied: added {added} / updated {updated} / skipped {skipped}' },
+  ioRedacted: { zh: '已脱敏：env/headers 的值掩码为 ********，authToken 永不导出。', en: 'Redacted: env/headers values mask to ********, authToken is never exported.' },
+  ioCopy: { zh: '复制', en: 'Copy' },
+  ioCopied: { zh: '已复制', en: 'Copied' },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */
