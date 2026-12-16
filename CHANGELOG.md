@@ -1,3 +1,13 @@
+## 0.3.56 (2026-12-17)
+
+**侧栏面板改造 4/20：连接器列表——筛选、行内探活、二次确认删除。**
+
+- 新增 `src/client/views/connectors.ts`：`filterRows(rows,{query,status,sort})` 是纯函数——查询命中 id/名称/目标/传输/工具名，状态与排序可自由组合，按名排序以 id 兜底、按状态排序让失败行先排，且从不改动入参。
+- 每行自带状态徽标（`alive`/`down`/`unprobed` 三色 tone）、未确认与停用提示、展开后的工具授权清单、行内探活（该行飞行中按钮禁用）、启用/停用切换。
+- 删除是两步动作：首点只备好确认（`onArmRemove`），只有确认态下再点同一行才 `onRemove`；宿主不给备炸通道时按钮直接禁用——一次渲染永远删不掉连接器。
+- 空注册表不渲染搜索与筛选这些空控件；筛选后无命中则给「清除筛选」出口。
+- i18n 增补 7 个键（`sortDefault`/`sortName`/`sortState`/`cSort`/`connNoMatch`/`connRemoveHint`/`connEmptyHint`），zh/en 同步。
+- `tests/views-connectors.test.ts` 38 例：筛选/排序表驱动、徽标与 tone、搜索/筛选/排序回调、行内探活禁用、展开工具、二次确认两步语义。
 ## 0.3.55 (2026-12-17)
 
 **侧栏面板改造 5/20：总览视图（计数 + 快捷动作 + 最近失败）。**
