@@ -1,4 +1,4 @@
-## 0.3.58-rc.1 (2026-12-16)
+## 0.3.58 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/connectors.feature` 与本切片同 commit；正式版为同构建双发。
 
