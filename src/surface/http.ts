@@ -15,6 +15,7 @@ import type { RegistryStore } from '../core/store.ts'
 import { UnknownConnectorError, DamagedRegistryError } from '../core/store.ts'
 import { publicView, redactTarget, McpRecordError, type PermissionMode } from '../core/model.ts'
 import type { McpBridge } from '../bridge.ts'
+import { describeProbe } from './probe-detail.ts'
 import { McpTransportError } from '../client/transport-error.ts'
 import { importMcpJson, McpImportError } from '../io/import.ts'
 import { exportMcpJson } from '../io/export.ts'
@@ -138,7 +139,10 @@ export function registerMcpRegistryGateway(ctx: McpRegistryContext, deps: Gatewa
         if (method === 'probe') {
           if (!id) { writeJson(res, 400, envelopeError('invalid-id', 'id is required')); return }
           const outcome = await bridge.probe(id)
-          writeJson(res, 200, envelopeOk({ outcome }))
+          writeJson(res, 200, envelopeOk({
+            outcome,
+            detail: describeProbe(outcome, bridge.lastSuccessAt.get(id) ?? null),
+          }))
           return
         }
 

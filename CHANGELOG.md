@@ -1,3 +1,13 @@
+## 0.3.61 (2026-12-17)
+
+**侧栏面板改造 10/20：探活详情——只有真的握手成功才算 ready。**
+
+- 新增 `src/surface/probe-detail.ts`：`describeProbe(outcome,lastSuccessAt)` 把一次探活结果投影成 `{phase,code,suggestion,lastSuccessAt,checkedAt}`，给诊断视图四个可直接渲染的事实。
+- 四值判定是 fail-closed 的：只有完成的 initialize 握手是 `ready`；只有本构建能解释的错误码是 `down`；未知错误码、`ok` 不是布尔的畸形结果、以及从未探活的连接，一律 `unknown`——没有任何一条路径会因为「看起来还行」而落到 `ready`。
+- 失败码表 `KNOWN_FAILURE_CODES` 覆盖 timeout / connect-failed / host-unresolved / bad-json / rpc-error / process-exited / stdin-failed / invalid-url / plaintext-blocked / unknown-connector / connector-disabled / pending-confirmation / probe-failed；`http-<status>` 按前缀给出建议而不必逐个枚举；没有错误码的失败落到 `E_NO_CODE`（仍是 down，不是 unknown）。
+- `McpBridge.lastSuccessAt` 只记成功那一刻（`probeCache` 只留最新结果，单靠它会在失败后丢失「上次好过」）；`forget()` / `closeAll()` 一并清掉，不残留已删除连接的时间戳。
+- `POST /mcp-registry/api probe` 现在同时返回原始 `outcome` 与投影 `detail`（探测结果与「该怎么看」分开，客户端不必自己再判一遍，也不会把未知当成功）。
+- `tests/surface-probe-detail.test.ts` 10 例：ready 与时间戳盖章、失败保留旧成功时间、13 个已知码全部 down 且建议可执行、http-4xx/5xx 建议含状态码、未知码落 unknown（且断言 phase 不是 ready）、无码失败落 E_NO_CODE、畸形 ok 落 E_UNKNOWN_OUTCOME、从未探活落 E_UNPROBED 且 checkedAt 为空、bridge 成功盖章/失败保留/forget 清理、网关方法同时给出 outcome 与 detail 且响应不含命令与令牌。
 ## 0.3.60 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/tools.feature` 与本切片同 commit；正式版为同构建双发。

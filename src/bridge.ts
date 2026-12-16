@@ -89,6 +89,8 @@ export class McpBridge {
   private probeInFlight = new Map<string, Promise<ProbeOutcome>>()
   /** Last probe outcome per connector — display cache only, never persisted. */
   readonly probeCache = new Map<string, ProbeOutcome>()
+  /** Last successful probe per connector — display only, never persisted. */
+  readonly lastSuccessAt = new Map<string, number>()
 
   /**
    * Read-only snapshot of the tool evidence live listings already gathered.
@@ -189,6 +191,7 @@ export class McpBridge {
     const run = this.doProbe(id)
       .then((outcome) => {
         this.probeCache.set(id, outcome)
+        if (outcome.ok) this.lastSuccessAt.set(id, outcome.at)
         return outcome
       })
       .finally(() => {
@@ -270,6 +273,7 @@ export class McpBridge {
     this.sessions.clear()
     this.evidence.clear()
     this.probeCache.clear()
+    this.lastSuccessAt.clear()
     this.probeInFlight.clear()
   }
 
@@ -285,6 +289,7 @@ export class McpBridge {
     }
     this.evidence.delete(id)
     this.probeCache.delete(id)
+    this.lastSuccessAt.delete(id)
     this.probeInFlight.delete(id)
   }
 }
