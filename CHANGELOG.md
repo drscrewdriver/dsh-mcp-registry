@@ -2,6 +2,15 @@
 
 - 预发布：BDD 镜像 `bdd/client/connectors.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.57 (2026-12-17)
+
+**侧栏面板改造 5/20：入口席位注册——面板首次在宿主里可见。**
+
+- 新增 `src/client/seat.ts`：`installSeat(ctx,{id,order,render,enabled,label,slots,layout})` 装一次即定形——`main` 与 `sidebar.panellist` 同在则注册整页 + 侧栏行（行 `id` === 整页 `key`、`order` 默认 8、`locale` 为 NS）；只有 `sidebar.footer.action` 时回落成一个底部按钮；两者皆无则什么都不注册。
+- 行文案是函数（`() => t('famTitle')`），宿主切换语言后重读即换字。
+- `open()` 走 `layout.selectPanel(id)` 并吞掉宿主在「main key 未注册」时抛出的异常（宿主契约），返回布尔；`close()` 传 `null`；没有 layout 服务时两者都不抛。
+- `gatedMount`：`enabled()` 在每次挂载时重读——隐藏期间关掉开关，席位再显示时挂出来的是空。`render` 只在挂载时调用，注册的是组件而非预先建好的树。
+- `tests/seat.test.ts` 扩到 14 例（4 例席位假骨架 + 10 例 `installSeat`）：整页+行同装且 id===key、自定义 id/order、open/close、宿主抛出被吞、无 layout、footer 回落、全缺席、开关门控、dispose 幂等、席位形状探测。
 ## 0.3.56 (2026-12-17)
 
 **侧栏面板改造 4/20：连接器列表——筛选、行内探活、二次确认删除。**

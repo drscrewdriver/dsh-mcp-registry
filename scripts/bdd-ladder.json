@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.56",
-  "totalSlices": 27,
+  "to": "0.3.57",
+  "totalSlices": 28,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -347,6 +347,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 28,
+      "src": "src/client/seat.ts",
+      "mirror": "bdd/client/seat.feature",
+      "version": "0.3.57",
+      "rcVersion": "0.3.57-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],
