@@ -1,11 +1,11 @@
 # CHANGELOG — dsh-mcp-registry
-## 0.3.50 (2026-12-13)
+## 0.3.50 (2026-12-17)
 
-**0.3.0-rc.1 兼容声明：宿主上界与 React peer 一并放宽。**
+**侧栏面板改造 1/20：设计令牌与类名词表。**
 
-- 声明面：engines.dsh 上界统一到 <0.4.0-0（0.3.0-alpha.1 / 0.3.0-rc.1 放行，0.4 明确不承诺）。
-- React peer 按实测判据放宽为 ^18.2.0 || ^19.0.0（无自带副本，无 ReactDOM.render / hydrate / findDOMNode / 字符串 ref / 函数组件 defaultProps 命中）。
-- 嵌套 dsh.engines.dsh 与顶层同抬到 <0.4.0-0，两处逐字一致。
+- 新增 `src/client/theme.ts`：`CLASS`（root/header/title/sub/tabbar/tab/toolbar/search/chip/list/row/badge/empty/body/scroll）、`STATUS_TONE`（ok/warn/err/idle/info）、`injectThemeStyles(doc?)` 幂等注入并返回 dispose。
+- 颜色全部走 `--dsw-alias-*` 令牌（无裸 hex）；外壳根 `container-type: inline-size`，`@container (max-width:640px)` 窄栏 + `@supports not (container-type:inline-size)` 媒体查询回退。
+- 前一条目（0.3.0-rc.1 兼容声明）随本条目滚动推进，历史见 git log。
 
 ## 0.3.26 (2026-12-01)
 
