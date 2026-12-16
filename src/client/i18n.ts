@@ -1,0 +1,208 @@
+/**
+ * dsh-mcp-registry — panel copy (0.3.52 slice).
+ *
+ * The inline `DICT` that used to live in `client/index.ts` moves here, together
+ * with the panel's own keys. `t()` reads the module-level language; the host
+ * locale service is read SOFT (`ctx.get('locale')`) so old host lines that do
+ * not provide it keep working from inline detection.
+ */
+
+export const NS = 'dsh-mcp-registry'
+
+export type Lang = 'zh' | 'en'
+
+/** zh is the source of truth; en is required to cover every key. */
+export const DICT: Record<string, { zh: string; en: string }> = {
+  famTitle: { zh: 'MCP 注册表', en: 'MCP Registry' },
+  addBtn: { zh: '添加', en: 'Add' },
+  addHeading: { zh: '手动添加连接器', en: 'Add a connector manually' },
+  idLabel: { zh: 'ID（必填，字母/数字/_/-）', en: 'ID (required: letters/digits/_/-)' },
+  nameLabel: { zh: '名称', en: 'Name' },
+  commandLabel: { zh: '命令（stdio）', en: 'Command (stdio)' },
+  argsLabel: { zh: '参数（空格分隔）', en: 'Args (space-separated)' },
+  urlLabel: { zh: 'URL（streamable-http）', en: 'URL (streamable-http)' },
+  transportLabel: { zh: '传输方式', en: 'Transport' },
+  envLabel: { zh: '环境变量 JSON（可选）', en: 'Env JSON (optional)' },
+  addSubmit: { zh: '创建', en: 'Create' },
+  addCancel: { zh: '取消', en: 'Cancel' },
+  addDone: { zh: '已创建（停用+待确认）— 探活后确认启用', en: 'Created (disabled + unconfirmed) — probe, then confirm' },
+  addHint: { zh: 'stdio 填命令+参数；远程填 URL。ID 冲突会被拒绝。', en: 'stdio: command+args; remote: URL. Conflicting ids are rejected.' },
+  removeBtn: { zh: '删除', en: 'Remove' },
+  removeConfirm: { zh: '确认删除', en: 'Confirm remove' },
+  removed: { zh: '已删除', en: 'Removed' },
+  permPanel: { zh: '权限', en: 'Permissions' },
+  permFollow: { zh: '跟随模式默认', en: 'Follow mode default' },
+  permAllow: { zh: '放行', en: 'Allow' },
+  permReview: { zh: '审查', en: 'Review' },
+  permOffline: { zh: '已下线', en: 'off-tree' },
+  permDestructive: { zh: '破坏性 — 授权层强制审查，放行无效', en: 'destructive — authz forces review; allow is ineffective' },
+  permReadOnly: { zh: '只读', en: 'read-only' },
+  permLoadFail: { zh: '工具树预读失败', en: 'tool listing failed' },
+  permProbeFirst: { zh: '先探活/确认启用后再预读；也可手动输入工具名', en: 'probe/confirm first; or type a tool name manually' },
+  permManualTool: { zh: '手动加工具名', en: 'manual tool name' },
+  permCommit: { zh: '权限已更新', en: 'permissions updated' },
+  syncPending: { zh: '同步中', en: 'syncing' },
+  syncRetry: { zh: '重试中', en: 'retrying' },
+  syncFail: { zh: '同步失败', en: 'sync failed' },
+  manualTool: { zh: '手动工具', en: 'manual' },
+  cfgUnavailable: {
+    zh: '配置字段此宿主线不可读（configForms 缺席，老线常态）——连接器管理不受影响；配置可经 cordis.patch.yml 本条目 config 修改。',
+    en: 'Config fields unreadable on this host line (no configForms) — connector management is unaffected; edit this entry\'s config in cordis.patch.yml.',
+  },
+  familyTitle: { zh: '起子插件设置', en: 'Plugin Family Settings' },
+  gCore: { zh: '注册表与授权', en: 'Registry & authorization' },
+  enabled: { zh: '总开关', en: 'Master switch' },
+  enabledDesc: { zh: '关闭后 mcp_bridge_call 拒绝调用、状态工具报告禁用（注册表数据不受影响）。', en: 'Off = mcp_bridge_call refuses and the status tool reports disabled (registry data is untouched).' },
+  defaultPermissionMode: { zh: '默认授权模式', en: 'Default permission mode' },
+  defaultPermissionModeDesc: { zh: 'review-all（安全默认）：agent 调用一律返回 needs_review，直到你显式放行；allowlist：仅显式放行的工具静默执行；allow-all：默认放行全部工具，破坏性工具和显式标记「审查」的工具除外。', en: 'review-all (safe default): agent calls return needs_review until granted; allowlist: only granted tools run silently; allow-all: every tool runs unless it is destructive or explicitly marked for review.' },
+  probeTimeoutMs: { zh: '探活超时 (ms)', en: 'Probe timeout (ms)' },
+  probeTimeoutMsDesc: { zh: '一次 MCP initialize 握手的超时。', en: 'Timeout for one MCP initialize handshake.' },
+  modeReviewAll: { zh: '全部审查', en: 'Review all' },
+  modeAllowlist: { zh: '白名单放行', en: 'Allowlist' },
+  modeAllowAll: { zh: '默认放行', en: 'Allow all' },
+  gConnectors: { zh: '连接器', en: 'Connectors' },
+  refresh: { zh: '刷新', en: 'Refresh' },
+  importBtn: { zh: '导入', en: 'Import' },
+  importTitle: { zh: '导入 mcpServers JSON（导入后默认停用+待确认）', en: 'Import mcpServers JSON (lands disabled + unconfirmed)' },
+  importConfirm: { zh: '确认导入', en: 'Import' },
+  importCancel: { zh: '取消', en: 'Cancel' },
+  exportBtn: { zh: '导出（脱敏）', en: 'Export (redacted)' },
+  empty: { zh: '还没有连接器 — 粘贴 mcpServers JSON 导入，或在会话里运行 /mcp-reg。', en: 'No connectors yet — paste mcpServers JSON to import, or run /mcp-reg in a session.' },
+  damaged: { zh: '注册表文件损坏（fail-closed）：', en: 'Registry file damaged (fail-closed): ' },
+  probe: { zh: '探活', en: 'Probe' },
+  confirm: { zh: '确认', en: 'Confirm' },
+  enable: { zh: '启用', en: 'Enable' },
+  disable: { zh: '停用', en: 'Disable' },
+  grants: { zh: '放行', en: 'grants' },
+  // 工具授权块（0.3.21）：一次性导入的连接器可能带几百条 grant，平铺成 chip 墙会把
+  // 整张设置卡淹没 —— 默认折叠，按连接器记忆展开状态。
+  toolsGrants: { zh: '工具授权', en: 'Tool grants' },
+  grantsNone: { zh: '无工具授权', en: 'no tool grants' },
+  grantAllowShort: { zh: '放行', en: 'allow' },
+  toolList: { zh: '工具列表', en: 'Tool list' },
+  expand: { zh: '展开', en: 'Expand' },
+  collapse: { zh: '折叠', en: 'Collapse' },
+  expandAll: { zh: '全部展开', en: 'Expand all' },
+  collapseAll: { zh: '全部折叠', en: 'Collapse all' },
+  grantPlaceholder: { zh: '输入工具名后回车=放行', en: 'tool name + Enter = grant' },
+  trust: { zh: '信任 readOnlyHint', en: 'trust readOnlyHint' },
+  alive: { zh: '存活', en: 'alive' },
+  down: { zh: '失败', en: 'down' },
+  unprobed: { zh: '未探活', en: 'unprobed' },
+  unconfirmed: { zh: '待确认', en: 'unconfirmed' },
+  plainHttp: { zh: '明文 HTTP（白名单放行）', en: 'plain http (allowlisted)' },
+  working: { zh: '…', en: '…' },
+  // ── panel shell (0.3.52+) ─────────────────────────────────────────────
+  panelTitle: { zh: 'MCP 面板', en: 'MCP panel' },
+  panelSubtitle: { zh: '连接器与工具的统一视图', en: 'Connectors and tools in one view' },
+  tabOverview: { zh: '总览', en: 'Overview' },
+  tabConnectors: { zh: '连接器', en: 'Connectors' },
+  tabTools: { zh: '工具', en: 'Tools' },
+  tabDiagnostics: { zh: '诊断', en: 'Diagnostics' },
+  tabPolicy: { zh: '策略', en: 'Policy' },
+  tabSettings: { zh: '设置', en: 'Settings' },
+  searchPlaceholder: { zh: '搜索连接器或工具', en: 'Search connectors or tools' },
+  filterAll: { zh: '全部', en: 'All' },
+  filterAlive: { zh: '存活', en: 'Alive' },
+  filterDown: { zh: '失败', en: 'Down' },
+  filterUnprobed: { zh: '未探活', en: 'Unprobed' },
+  stateLoading: { zh: '加载中…', en: 'Loading…' },
+  stateEmpty: { zh: '没有匹配项', en: 'Nothing matches' },
+  stateError: { zh: '加载失败：{message}', en: 'Failed to load: {message}' },
+  retryHint: { zh: '点「重试」再试一次；仍失败请检查网关日志', en: 'Retry once; if it still fails, check the gateway log' },
+  retry: { zh: '重试', en: 'Retry' },
+  close: { zh: '关闭', en: 'Close' },
+  countBadge: { zh: '{count}', en: '{count}' },
+}
+
+/** Current language; set by `bindLocale` or `setLang`. */
+let lang: Lang = 'en'
+
+/** Map any locale tag (`zh-CN`, `en-US`, `ja`) onto the two dictionaries. */
+export function normalizeLang(tag: unknown): Lang {
+  const raw = typeof tag === 'string' ? tag.toLowerCase() : ''
+  return raw.startsWith('zh') ? 'zh' : 'en'
+}
+
+/** Detect the language from a navigator-like object (safe outside a browser). */
+export function detectLang(nav?: { language?: string }): Lang {
+  try {
+    const source = nav ?? (globalThis as any).navigator
+    return normalizeLang(source?.language)
+  } catch {
+    return 'en'
+  }
+}
+
+lang = detectLang()
+
+/** Switch the active language (returns the normalized tag). */
+export function setLang(next: unknown): Lang {
+  lang = normalizeLang(next)
+  return lang
+}
+
+/** Read the active language. */
+export function getLang(): Lang {
+  return lang
+}
+
+/**
+ * Translate a key. Unknown keys fall back to the key itself (never throws),
+ * and `{name}` placeholders are filled from `params`.
+ */
+export function t(key: string, params?: Record<string, string | number>): string {
+  const entry = DICT[key]
+  const template = entry ? (lang === 'zh' ? entry.zh : entry.en) : key
+  if (!params) return template
+  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (name in params ? String(params[name]) : whole))
+}
+
+/** Back-compat alias for the old inline helper. */
+export const wt = t
+
+/** Host locale surface this module rides (read soft, never injected). */
+export interface LocaleServiceLike {
+  get?(): unknown
+  current?: unknown
+  lang?: unknown
+  subscribe?(listener: (value: unknown) => void): (() => void) | void
+  onChange?(listener: (value: unknown) => void): (() => void) | void
+}
+
+/** Host context surface: only `get(name)` is probed, and only softly. */
+export interface CtxLike { get?(name: string): unknown }
+
+/**
+ * Bind the host locale service when the session provides one.
+ * @param ctx - host context; a `locale` service is read through `ctx.get`.
+ * @returns disposer that detaches the subscription (no-op when absent).
+ */
+export function bindLocale(ctx?: CtxLike): () => void {
+  let off: (() => void) | undefined
+  try {
+    const service = (typeof ctx?.get === 'function' ? ctx.get('locale') : undefined) as LocaleServiceLike | undefined
+    if (!service || typeof service !== 'object') return () => {}
+    const read = (value: unknown): void => {
+      if (typeof value === 'string') { setLang(value); return }
+      if (value && typeof value === 'object') {
+        const rec = value as { lang?: unknown; current?: unknown }
+        setLang(rec.lang ?? rec.current)
+      }
+    }
+    read(typeof service.get === 'function' ? service.get() : (service.lang ?? service.current))
+    const subscribe = service.subscribe ?? service.onChange
+    if (typeof subscribe === 'function') {
+      const detach = subscribe.call(service, read)
+      if (typeof detach === 'function') off = detach
+    }
+  } catch {
+    // Old host line: no locale service. Inline detection stays in charge.
+  }
+  let done = false
+  return () => {
+    if (done) return
+    done = true
+    try { off?.() } catch { /* detach must not throw */ }
+  }
+}
