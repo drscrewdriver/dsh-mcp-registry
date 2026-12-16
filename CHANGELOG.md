@@ -1,12 +1,12 @@
 # CHANGELOG — dsh-mcp-registry
 ## 0.3.53 (2026-12-17)
 
-**侧栏面板改造 3/20：面板壳与空/载/错三态。**
+**侧栏面板改造 4/20：状态仓库（合并请求 + 局部更新 + stale 保留）。**
 
-- 新增 `src/client/shell.ts`：`PageShell({title,subtitle,icon,tabs,active,onTab,actions,onClose,children,fill})` 输出纯 `VNode` 描述，`render(node, doc)` 才落 DOM —— 六页签、关闭回调、窄屏图标轨因此可无浏览器断言。
-- 页签带计数徽标（`count` + `tone`），选中态 `aria-selected`/高亮类；`narrow`（≤640px）时页签转图标轨并挂 `mcr_narrow`。
-- `EmptyState`/`LoadingState`/`ErrorState` 三态组件，错误态仅在给出 `onRetry` 时才渲染重试按钮。
-- `theme.ts` 补齐壳层类名与规则（`mcr_head/narrow/icon/tab_active/tab_label/tab_icon/tab_count/close/actions/state*/retry/spin`），全部走 `--dsw-alias-*` 令牌，含 reduced-motion 兜底。
+- 新增 `src/client/store.ts`：`createStatusStore(fetchStatus, {now, onError})` 产出一份快照 —— `refresh()` 同刻并发只发一次请求并共享同一 Promise，结束后 `inflight` 清空才允许下一次。
+- 失败不清空：保留上次成功 `rows`，只写 `error` 与 `staleAt`（时钟可注入，测试无需 sleep），UI 可照旧渲染旧表并标“数据陈旧”。
+- `patchRow(id, patch)` 只换一行并只唤醒 `subscribeRow(id)` 的监听者，全表 `subscribe` 与 `revision` 均不动；未知 id 直接忽略（不产生幽灵行）。
+- `damaged`/`damageReason`/`corruptFile` 归一为一句受损提示，不让受损仓库连带把快照置错。
 
 ## 0.3.53 (2026-12-17)
 
