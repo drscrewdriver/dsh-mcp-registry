@@ -4,8 +4,8 @@
 # @bdd-anchor: ToastInput
 # @bdd-anchor: ToastHandle
 # @bdd-anchor: ToastHostOptions
-# @bdd-anchor: DEFAULT_LIMIT
-# @bdd-hash: 5d3058b94ee0
+# @bdd-anchor: DocumentLike
+# @bdd-hash: 1c3d64cb18cd
 
 Feature: client/toast
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: client/toast
 
   Scenario: 【现状】client/toast 的导出面与锚点一致
     Given 源码文件 "src/client/toast.ts" 存在于当前工作树
-    And 其导出面包含 `TOAST_CLASS`、`ToastTone`、`ToastInput`、`ToastHandle`、`ToastHostOptions`、`DEFAULT_LIMIT`
+    And 其导出面包含 `TOAST_CLASS`、`ToastTone`、`ToastInput`、`ToastHandle`、`ToastHostOptions`、`DocumentLike`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/client/toast.feature 的锚点与源码导出一一对应
 

@@ -1,3 +1,7 @@
+## 0.3.67-rc.1 (2026-12-16)
+
+- 预发布：BDD 镜像 `bdd/client/toast.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 0.3.67 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/toast.feature` 与本切片同 commit；正式版为同构建双发。
