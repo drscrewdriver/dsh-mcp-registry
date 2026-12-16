@@ -1,3 +1,15 @@
+## 0.3.65 (2026-12-17)
+
+**侧栏面板改造 12/20：页面装配——六个页签一起上线，内联样式单体退役。**
+
+- 新增 `src/client/panel.ts`：`createPanel({api,doc,scope,onClose})` 把六个视图装配成一页（overview/connectors/tools/policy/diagnostics/settings）；页签计数取自当前快照（连接数/工具数/失败数），不预置占位数字。
+- `statusOf` / `failedSnapshot` 两个适配器把网关响应投影成快照：刷新失败保留上一份好行并盖章 `staleAt`，注册表损坏保留 `damageReason`——绝不渲染空表冒充「没有连接」。
+- 面板是 DOM 直绘、不引 React：`seat` 只把 `panel.node` 塞进包裹壳；重绘走 `replaceChildren`，焦点按 tag+class+placeholder 找回并恢复选区（受控搜索框每敲一字都会重绘，没有这一步输入框会逐字失焦）。
+- 危险动作两次点击才派发：第一次只置 `pendingRemove`，第二次才发 `remove`；探活/扫全部/启停/策略提交/导入导出全走同一条 `api()` 传输（绝对同源优先、相对路径兜底、8s abort）。
+- 策略页用 `draftOf` / `withMode` / `withTrust` / `withGrant` 维护草稿，提交前过 `guardCommit`（陈旧 `updatedAt` 拒绝）与 `patchOf`（整表补丁，不差分），无改动不发请求。
+- `src/client/index.ts` 由 1167 行内联样式单体改写为 299 行装配层：只留三面（面板、`dsh-family.tab` 配置卡、`plugins.bundle.config` 配置卡）与家族节接管选举；配置卡改挂 0.3.64 的设置视图，逐字段同步状态（pending/failed）可见，不再静默。
+- `tests/panel.test.ts` 8 例：六页签与计数、overview 由 status 投影、切页签按需请求 `tools-search`、导入导出页开关往返、删除两次点击才派发、无 configForms 时设置页给只读提示、损坏原因保留、失败保留旧行。
+- 门禁：`npm run typecheck` / `npm run lint` 0；`npm test` 383 passed + `check-bdd-anchors` 4 passed @ 36 slices；`wc -l src/client/index.ts` = 299（≤300）。
 ## 0.3.64 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/surface/probe-detail.feature` 与本切片同 commit；正式版为同构建双发。
