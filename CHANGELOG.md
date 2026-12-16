@@ -1,4 +1,13 @@
 # CHANGELOG — dsh-mcp-registry
+## 0.3.53 (2026-12-17)
+
+**侧栏面板改造 3/20：面板壳与空/载/错三态。**
+
+- 新增 `src/client/shell.ts`：`PageShell({title,subtitle,icon,tabs,active,onTab,actions,onClose,children,fill})` 输出纯 `VNode` 描述，`render(node, doc)` 才落 DOM —— 六页签、关闭回调、窄屏图标轨因此可无浏览器断言。
+- 页签带计数徽标（`count` + `tone`），选中态 `aria-selected`/高亮类；`narrow`（≤640px）时页签转图标轨并挂 `mcr_narrow`。
+- `EmptyState`/`LoadingState`/`ErrorState` 三态组件，错误态仅在给出 `onRetry` 时才渲染重试按钮。
+- `theme.ts` 补齐壳层类名与规则（`mcr_head/narrow/icon/tab_active/tab_label/tab_icon/tab_count/close/actions/state*/retry/spin`），全部走 `--dsw-alias-*` 令牌，含 reduced-motion 兜底。
+
 ## 0.3.52 (2026-12-17)
 
 **侧栏面板改造 2/20：文案与宿主 locale 软读。**
