@@ -214,6 +214,21 @@ function setVersion(next) {
       const text = readFileSync(file, 'utf8');
       if (!pattern.test(text)) continue;
       pattern.lastIndex = 0;
+      if (rel === (manifest.changelogFile ?? 'CHANGELOG.md')) {
+        // A changelog is history: only the leading section heading is a live
+        // version stamp. Rewriting the literal everywhere relabelled sections
+        // that were already published with the version being released.
+        const lines = text.split(/\r?\n/);
+        const head = lines.findIndex((line) => /^## /.test(line));
+        const heading = head >= 0 ? lines[head] : undefined;
+        const headRe = new RegExp(`^## ${previous.replace(/\./g, '\\.')}(?:\\s|$)`);
+        if (heading !== undefined && headRe.test(heading)) {
+          lines[head] = heading.replace(previous, next);
+          writeFileSync(file, lines.join('\n'), 'utf8');
+          touched.push(rel);
+        }
+        continue;
+      }
       writeFileSync(file, text.replace(pattern, next), 'utf8');
       touched.push(rel);
     }
@@ -248,6 +263,16 @@ function changelogLine(next, kind) {
   const exactHeader = new RegExp(`^## ${escapeRe(next)}(?:\\s|$)`);
   if (lines.some((l) => exactHeader.test(l))) {
     console.log(`CHANGELOG already carries ${next}, keeping it`);
+    return;
+  }
+  // The release hand follows its own rc hand: rename that heading in place
+  // instead of stacking a second heading for the same version.
+  const rcHeading = new RegExp(`^## ${escapeRe(next)}-rc\\.\\d+(?:\\s|$)`);
+  const rcAt = lines.findIndex((l) => rcHeading.test(l));
+  if (rcAt >= 0) {
+    lines[rcAt] = header;
+    writeFileSync(file, lines.join('\n'), 'utf8');
+    console.log(`CHANGELOG rc heading -> ${next}`);
     return;
   }
   const bullet =

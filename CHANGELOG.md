@@ -1,3 +1,13 @@
+## 0.3.55-rc.1 (2026-12-17)
+
+**侧栏面板改造 5/20：总览视图（计数 + 快捷动作 + 最近失败）。**
+
+- 新增 `src/client/views/overview.ts`：`countRows(rows)` 只吃 store 快照算出连接/工具/异常三项计数，工具名在 `grantedTools` 与 `toolPermissions` 两处来源间去重，绝不额外发一次状态请求。
+- `isAnomaly(row)`：探活失败或授权待确认即异常；`recentFailures(rows, limit=3)` 按源序取前三条失败，host 只给 code 时回落到 code、都没有时回落到「探活失败」。
+- `Overview({snapshot, onProbeAll, onImport, onRefresh, probing})`：空态带「导入连接器」、加载与错误只占首屏（有缓存数据时不抢画面）、陈旧与受损两条提示、探活全部进行中禁用、最近失败列表。
+- 新增 11 个成对 zh/en 文案键（`ov*` + `probeFailGeneric`），`i18n` 测试的键集合差集仍为空。
+- `scripts/release-slice.mjs` 修两处 CHANGELOG 滚动缺陷：版本提及只重写首个 `## ` 标题（不再把已发布段落改标成新版本），正式手把 rc 标题原地改名（不再叠出同名两条）。
+
 # CHANGELOG — dsh-mcp-registry
 ## 0.3.54 (2026-12-17)
 

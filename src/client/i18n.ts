@@ -113,6 +113,18 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   retry: { zh: '重试', en: 'Retry' },
   close: { zh: '关闭', en: 'Close' },
   countBadge: { zh: '{count}', en: '{count}' },
+  // ── overview view (0.3.55+) ───────────────────────────────────────────
+  ovConnectors: { zh: '连接', en: 'Connectors' },
+  ovTools: { zh: '工具', en: 'Tools' },
+  ovAnomalies: { zh: '异常', en: 'Anomalies' },
+  ovRecentFailures: { zh: '最近失败', en: 'Recent failures' },
+  ovNoFailures: { zh: '暂无不健康的连接器', en: 'No unhealthy connectors' },
+  ovProbeAll: { zh: '探活全部', en: 'Probe all' },
+  ovImport: { zh: '导入连接器', en: 'Import connector' },
+  ovEmptyHint: { zh: '还没有连接器：先导入一个，或从设置里载入示例', en: 'No connectors yet — import one or load a sample in settings' },
+  ovStale: { zh: '上次刷新失败，这里显示的是上一次成功的数据', en: 'Last refresh failed; this is the previous good snapshot' },
+  ovDamaged: { zh: '注册表文件损坏（fail-closed）：计数仅为文件内容', en: 'Registry file damaged (fail-closed): counts reflect the file only' },
+  probeFailGeneric: { zh: '探活失败', en: 'probe failed' },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */
