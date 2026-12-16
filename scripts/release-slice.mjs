@@ -215,18 +215,13 @@ function setVersion(next) {
       if (!pattern.test(text)) continue;
       pattern.lastIndex = 0;
       if (rel === (manifest.changelogFile ?? 'CHANGELOG.md')) {
-        // A changelog is history: only the leading section heading is a live
-        // version stamp. Rewriting the literal everywhere relabelled sections
-        // that were already published with the version being released.
-        const lines = text.split(/\r?\n/);
-        const head = lines.findIndex((line) => /^## /.test(line));
-        const heading = head >= 0 ? lines[head] : undefined;
-        const headRe = new RegExp(`^## ${previous.replace(/\./g, '\\.')}(?:\\s|$)`);
-        if (heading !== undefined && headRe.test(heading)) {
-          lines[head] = heading.replace(previous, next);
-          writeFileSync(file, lines.join('\n'), 'utf8');
-          touched.push(rel);
-        }
+        // A changelog is history, not a stamp: every section heading records the
+        // version that was shipped on that day, including `-rc.x` sections.
+        // Rewriting even just the leading heading relabelled an already published
+        // section (0.3.69 -> 0.3.70-rc.1) and then suppressed the new section,
+        // because changelogLine() saw its heading already present. New headings
+        // come from changelogLine() alone, which inserts an exact block.
+        console.log(`version mentions: ${rel} keeps its history; changelogLine() adds the new heading`);
         continue;
       }
       writeFileSync(file, text.replace(pattern, next), 'utf8');

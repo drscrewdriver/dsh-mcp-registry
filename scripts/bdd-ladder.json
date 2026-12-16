@@ -17,7 +17,8 @@
   "gate": [
     "npm run typecheck",
     "npm run lint",
-    "npm test"
+    "npm test",
+    "node scripts/check-changelog.mjs"
   ],
   "buildCommand": "npm run build",
   "changelogFile": "CHANGELOG.md",
