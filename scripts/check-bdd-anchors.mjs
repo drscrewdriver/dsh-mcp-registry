@@ -7,7 +7,7 @@
  * 一套实现处处可跑，且不会被 runner 的收集规则差异悄悄跳过。
  *
  * 四组断言：
- *   1 manifest 与 src 目录 1:1，切片版本号连续、无重复、rc 号唯一；
+ *   1 manifest 与 src 目录 1:1（顺序按发布 append，不比对字典序），切片版本号连续、无重复、rc 号唯一；
  *   2 每个镜像存在且结构合法（@bdd-source / @bdd-hash / ≥1 @bdd-anchor / Feature / Scenario）；
  *   3 镜像的 @bdd-source 指向真实存在的 src，且与 manifest 映射一致；
  *   4 bdd/ 下没有 manifest 之外的孤儿镜像。
@@ -71,12 +71,16 @@ function readMirror(mirror) {
 }
 const rel = (p) => relative(ROOT, p).split('\\').join('/');
 
-check('manifest 与 src 目录 1:1，且版本号连续无重复', () => {
+check('manifest 与 src 目录 1:1（顺序按发布 append，不与字典序比对），且版本号连续无重复', () => {
   const srcs = sourceFiles();
   assert(slices.length > 0, 'manifest has no slices');
+  // 1:1 只约束「同一批文件、各出现一次」；切片顺序是发布顺序（append-at-tail）。
+  // 新模块路径可能排进 src 清单中间（如 src/client/theme.ts），硬比字典序会让
+  // 「append 尾部」与门禁互斥，故比对前对 manifest 侧同样排序。
+  const declared = slices.map((s) => s.src).sort((a, b) => a.localeCompare(b));
   assert(
-    slices.map((s) => s.src).join('\n') === srcs.join('\n'),
-    `manifest 切片顺序与 src 清单不一致（manifest ${slices.length} / src ${srcs.length}）`,
+    declared.join('\n') === srcs.join('\n'),
+    `manifest 与 src 清单不是 1:1（manifest ${slices.length} / src ${srcs.length}）`,
   );
   assert(slices.length === manifest.totalSlices, `totalSlices ${manifest.totalSlices} != ${slices.length}`);
   assert(slices[0].version === manifest.from, `from ${manifest.from} != 首片 ${slices[0].version}`);
