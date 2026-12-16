@@ -2,6 +2,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/connectors.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.58 (2026-12-17)
+
+**侧栏面板改造 6/20：导入/导出页——先校验后应用，冲突不覆盖。**
+
+- 新增 `src/client/views/io.ts`：`validateImport(text,now)` 把宿主会抛的 `McpImportError` 包装成值（这一页渲染错误，而不是被异常带崩）；`planImport(text,rows,now)` 分出 added/updated/skipped 三类，并给出只含 added+updated 的 `apply` 清单。
+- 冲突语义：同 id 但目标 fingerprint 不同 → `skipped` + `reason:'conflict'`，本地登记原样保留；同 id 同目标 → `updated`（重复导入幂等）。fingerprint 取 stdio 的命令+参数、远程取 URL。
+- 视图：校验/应用两个按钮——未校验或校验失败时应用按钮禁用（整份输入被拒、一个连接器都不写）；三类计数芯片 + 每条动作行 + 冲突行明示「同 id 不同目标，保留本地」。
+- 导出侧只展示宿主 `exportMcpJson` 的脱敏结果并声明「env/headers 掩码、authToken 永不导出」，一键复制派发 `onCopy` 原样文本。
+- i18n 增补 13 个键（`ioValidate`/`ioApply`/`ioNotValidated`/`ioApplyBlocked`/`ioAdded`/`ioUpdated`/`ioSkipped`/`ioNothingToDo`/`ioConflict`/`ioApplied`/`ioRedacted`/`ioCopy`/`ioCopied`）。
+- `tests/views-io.test.ts` 20 例：非法 JSON / 缺 mcpServers / 粘连 args 三种拒绝、fingerprint、三类分类与冲突不覆盖、幂等更新、按钮门控、计数渲染、复制原样。
 ## 0.3.57 (2026-12-17)
 
 **侧栏面板改造 5/20：入口席位注册——面板首次在宿主里可见。**
