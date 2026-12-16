@@ -9,7 +9,7 @@ import {
   type SchemaRow,
 } from '../src/client/views/tool-detail.js'
 import { t as tr } from '../src/client/i18n.js'
-import type { ToolRow } from '../src/client/views/tools.js'
+import { cachedLabel, type ToolRow } from '../src/client/views/tools.js'
 import type { VNode } from '../src/client/shell.js'
 
 function walk(node: VNode | string, visit: (n: VNode) => void): void {
@@ -65,8 +65,8 @@ describe('tool detail — the schema tree', () => {
   })
 
   it('never hangs on a cyclic schema and says so', () => {
-    const loop: any = { type: 'object', properties: {} }
-    loop.properties.self = loop
+    const loop: Record<string, unknown> = { type: 'object', properties: {} }
+    ;(loop['properties'] as Record<string, unknown>)['self'] = loop
     const rows = schemaRows(loop)
     expect(rows.map(pathOf)).toEqual(['', 'self'])
     expect(rows[1]!.cyclic).toBe(true)
@@ -75,7 +75,7 @@ describe('tool detail — the schema tree', () => {
   })
 
   it('caps depth and marks the clipped node instead of pretending completeness', () => {
-    let node: any = { type: 'object', properties: {} }
+    let node: Record<string, unknown> = { type: 'object', properties: {} }
     for (let level = 0; level < MAX_DEPTH + 2; level += 1) {
       node = { type: 'object', properties: { child: node } }
     }
@@ -108,7 +108,7 @@ describe('tool detail — provenance and focus', () => {
     })
     const text = JSON.stringify(card)
     expect(text).toContain('srv')
-    expect(text).toContain(tr('toolsNeverListed') === '' ? 'never' : 'cached')
+    expect(text).toContain(cachedLabel(1_000, 61_000))
     expect(byProps(card, 'data-region', 'tool-detail')).toHaveLength(1)
     // The region announces itself to assistive tech.
     expect((byProps(card, 'role', 'region')[0]!.props as Record<string, unknown>)['role']).toBe('region')
