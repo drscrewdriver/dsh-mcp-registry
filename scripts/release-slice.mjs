@@ -349,7 +349,14 @@ function publish(tag, { wait = true } = {}) {
   });
   const out = `${res.stdout ?? ''}${res.stderr ?? ''}`;
   process.stdout.write(out);
-  if (res.status !== 0 && !/previously (staged|published)|Cannot publish over/i.test(out)) {
+  if (/previously staged|Cannot publish over previously staged/i.test(out)) {
+    die(
+      `${PKG_NAME}@${currentVersion()} is STAGED on ${REGISTRY}, not published. ` +
+        'Approve the staged version in the npm web UI, then resume the slice from the manifest. ' +
+        'A staged version is invisible to installers and must never be recorded as published.',
+    );
+  }
+  if (res.status !== 0 && !/previously published|Cannot publish over previously published/i.test(out)) {
     die(`npm publish failed (${res.status})`);
   }
   if (wait) waitForVersion(currentVersion());
@@ -400,7 +407,7 @@ if (RESUME) {
   gate('rc');
   ensureNotPublished(rcVersion);
   commitAndTag(rcVersion);
-  publish('rc', { wait: !FAST });
+  publish('rc');
 
   step('record rc');
   const afterRc = JSON.parse(readFileSync(MANIFEST, 'utf8'));
@@ -410,7 +417,7 @@ if (RESUME) {
   run('git', ['add', '-A']);
   commit(`chore(ladder): ${rcVersion} is live on the rc tag`);
 
-  if (!DRY && !FAST) {
+  if (!DRY) {
     waitForVersion(rcVersion);
     const tags = capture('npm', ['dist-tag', 'ls', PKG_NAME, '--registry', REGISTRY]);
     console.log(tags.out);
@@ -426,7 +433,7 @@ changelogLine(version, 'release');
 gate('release');
 ensureNotPublished(version);
 commitAndTag(version);
-publish('latest', { wait: !FAST });
+publish('latest');
 repairBuildArtifacts(`${version}`);
 
 // ---------------------------------------------------------------- write-back
@@ -438,5 +445,5 @@ writeFileSync(MANIFEST, `${JSON.stringify(stored, null, 2)}\n`, 'utf8');
 run('git', ['add', '-A']);
 commit(`chore(ladder): mark ${version} published`);
 
-if (FAST && !DRY) console.log('[fast] promotion of both hands is verified by reconcile, not here');
+if (FAST && !DRY) console.log('[fast] gate re-run skipped; both promotions were still polled to the registry');
 console.log(`\n[release-slice] slice ${slice.index} done: ${rcVersion} + ${version}${DRY ? ' (dry-run: registry untouched)' : ''}`);

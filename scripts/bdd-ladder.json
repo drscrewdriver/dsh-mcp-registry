@@ -393,8 +393,8 @@
       "rcVersion": "0.3.60-rc.1",
       "type": "B",
       "published": {
-        "rc": true,
-        "release": true
+        "rc": false,
+        "release": false
       }
     }
   ],
