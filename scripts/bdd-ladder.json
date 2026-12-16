@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.61",
-  "totalSlices": 32,
+  "to": "0.3.62",
+  "totalSlices": 33,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -407,6 +407,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 33,
+      "src": "src/client/views/diagnostics.ts",
+      "mirror": "bdd/client/views/diagnostics.feature",
+      "version": "0.3.62",
+      "rcVersion": "0.3.62-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],
