@@ -1,4 +1,4 @@
-## 0.3.62 (2026-12-16)
+## 0.3.63-rc.1 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/surface/probe-detail.feature` 与本切片同 commit；正式版为同构建双发。
 
