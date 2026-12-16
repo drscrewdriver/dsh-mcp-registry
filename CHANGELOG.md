@@ -1,4 +1,15 @@
-## 0.3.66 (2026-12-17)
+## 0.3.67 (2026-12-16)
+
+- 预发布：BDD 镜像 `bdd/client/toast.feature` 与本切片同 commit；正式版为同构建双发。
+
+## 0.3.67 (2026-12-17)
+
+**操作反馈：一次操作只更新一条，不再整页重绘。**
+
+- `src/client/toast.ts`：`createToastHost()` 与 `pushToast({tone,message,action})` —— 队列上限 3（第 4 条挤掉最旧，且被挤掉的句柄变惰性）、`aria-live="polite"` + `role="status"`、悬停/聚焦暂停且恢复按剩余时长、`dispose()` 清所有定时器（卸载后不会再触发）。
+- 测试：`npx vitest run tests/toast.test.ts`（三条上限、句柄可撤销且二次撤销无副作用、dispose 后无定时器）。
+
+## 0.3.66 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/entry-location.feature` 与本切片同 commit；正式版为同构建双发。
 
