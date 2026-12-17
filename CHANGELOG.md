@@ -2,6 +2,14 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.75 (2026-12-17)
+
+**视觉设计系统 v2：令牌层落地。**
+
+- `src/client/visual/tokens.ts`：`VISUAL`（6 档字阶 / 5 档行高 / 3 档字重 / 9 档间距 / 4 档圆角 / 3 档 elevation / 动效 / 卡片网格）、`tokenCss()` 生成 `--mcr-v2-*` 变量表、`assertNoRawColor()` 拒绝 `var(...)` 兜底之外的裸色。
+- 测试：`tests/visual-tokens.test.ts`（5 例，回退即红）。
+- B 切片：BDD 镜像 `bdd/client/visual/tokens.feature` 对应 `src/client/visual/tokens.ts`。
+
 ## 0.3.74 (2026-12-17)
 
 **侧栏那一行不再被整块面板撑爆：`sidebar.panellist` 是行图标槽，面板只进 `main`。**
