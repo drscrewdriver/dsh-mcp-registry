@@ -5,7 +5,7 @@
 # @bdd-anchor: tabSpecs
 # @bdd-anchor: statusOf
 # @bdd-anchor: failedSnapshot
-# @bdd-hash: b9c9dbeaf6eb
+# @bdd-hash: 2f5d0b0db35d
 
 Feature: client/panel
   作为本仓维护者

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { PANEL_TABS, createPanel, failedSnapshot, statusOf, tabSpecs, type PanelApi } from '../src/client/panel.ts'
 import { t } from '../src/client/i18n.ts'
 import { BUNDLED_CATALOG } from '../src/market/catalog.ts'
+import { PRIMITIVES_STYLE_ID } from '../src/client/visual/primitives.ts'
 
 /** A tiny DOM the vnode renderer can mount into (no jsdom in this repo). */
 class El {
@@ -48,6 +49,25 @@ function fakeDoc(): FakeDoc {
   }
 }
 
+/** A document stub that can hold injected style nodes (the plain stub has no head). */
+function fakeStyledDoc(): { doc: FakeDoc & { head: unknown }; head: { children: Array<{ id?: string; textContent?: string; parentNode?: unknown }>; appendChild(node: unknown): unknown; removeChild(node: unknown): void } } {
+  const base = fakeDoc()
+  const create = base.createElement
+  const head = {
+    children: [] as Array<{ id?: string; textContent?: string; parentNode?: unknown }>,
+    appendChild(node: { id?: string; textContent?: string; parentNode?: unknown }) { node.parentNode = head; this.children.push(node); return node },
+    removeChild(node: { parentNode?: unknown }) {
+      const i = this.children.indexOf(node as { id?: string; textContent?: string; parentNode?: unknown })
+      if (i >= 0) this.children.splice(i, 1)
+      node.parentNode = undefined
+    },
+  }
+  const doc = Object.assign(base, { head, createElement(tag: string) {
+    return tag === 'style' ? { id: '', textContent: '', parentNode: undefined } : create(tag)
+  } })
+  return { doc, head }
+}
+
 function walk(node: El): El[] {
   const out: El[] = [node]
   for (const child of node.children) out.push(...walk(child))
@@ -77,6 +97,16 @@ const STATUS = {
 }
 
 describe('page assembly', () => {
+  it('injects the shared primitive button stylesheet and releases it on destroy', () => {
+    const { doc, head } = fakeStyledDoc()
+    const panel = createPanel({ api: apiStub(), doc: doc as never, now: () => 1 })
+    const style = head.children.find((node) => node.id === PRIMITIVES_STYLE_ID)
+    expect(style?.textContent).toContain('.mcr_v2_btn_primary')
+    expect(style?.textContent).toContain('.mcr_v2_btn_ghost')
+    panel.destroy()
+    expect(head.children.some((node) => node.id === PRIMITIVES_STYLE_ID)).toBe(false)
+  })
+
   it('mounts one tab per PanelTab and badges the live counts', () => {
     const doc = fakeDoc()
     const panel = createPanel({ api: apiStub(), doc, now: () => 1 })

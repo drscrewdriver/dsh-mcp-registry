@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   BADGE, BADGE_TONE_TOKENS, BADGE_TONES, BUTTON, BUTTON_VARIANTS, CHIP, DIVIDER, KBD,
-  LEADING, PRIMITIVE_ROOTS, PRIMITIVES_CSS, SKELETON, SPINNER,
-  badgeClass, buttonClass, primitivesCss, skeletonClass,
+  LEADING, PRIMITIVE_ROOTS, PRIMITIVES_CSS, PRIMITIVES_STYLE_ID, SKELETON, SPINNER,
+  badgeClass, buttonClass, injectPrimitivesStyles, primitivesCss, skeletonClass,
 } from '../src/client/visual/primitives.ts'
 import { VISUAL, assertNoRawColor } from '../src/client/visual/tokens.ts'
 
@@ -56,5 +56,46 @@ describe('visual primitives', () => {
   it('never emits raw colours outside var fallbacks', () => {
     expect(() => assertNoRawColor(primitivesCss())).not.toThrow()
     expect(PRIMITIVES_CSS).toContain('mcr_v2_btn')
+  })
+})
+
+describe('injectPrimitivesStyles', () => {
+  interface FakeNode { id: string; textContent: string; parentNode: FakeHead | null }
+  interface FakeHead { children: FakeNode[]; appendChild(node: FakeNode): FakeNode; removeChild(node: FakeNode): void }
+  function fakeDoc() {
+    const head: FakeHead = {
+      children: [],
+      appendChild(node) { node.parentNode = head; this.children.push(node); return node },
+      removeChild(node) { const i = this.children.indexOf(node); if (i >= 0) this.children.splice(i, 1); node.parentNode = null },
+    }
+    return {
+      head,
+      createElement: () => ({ id: '', textContent: '', parentNode: null as FakeHead | null }),
+    } as unknown as Parameters<typeof injectPrimitivesStyles>[0]
+  }
+
+  it('shares one style node per document and removes it only after the last disposer', () => {
+    const doc = fakeDoc()!
+    const head = (doc as unknown as { head: FakeHead }).head
+    const off1 = injectPrimitivesStyles(doc)
+    const off2 = injectPrimitivesStyles(doc)
+    expect(head.children.filter((node) => node.id === PRIMITIVES_STYLE_ID)).toHaveLength(1)
+    expect(head.children[0]!.textContent).toBe(PRIMITIVES_CSS)
+    off1()
+    off1()
+    expect(head.children.some((node) => node.id === PRIMITIVES_STYLE_ID)).toBe(true)
+    off2()
+    expect(head.children.some((node) => node.id === PRIMITIVES_STYLE_ID)).toBe(false)
+  })
+
+  it('keeps separate documents independent and tolerates a missing document', () => {
+    const a = fakeDoc()!
+    const b = fakeDoc()!
+    const offA = injectPrimitivesStyles(a)
+    injectPrimitivesStyles(b)
+    offA()
+    expect((a as unknown as { head: FakeHead }).head.children).toHaveLength(0)
+    expect((b as unknown as { head: FakeHead }).head.children).toHaveLength(1)
+    expect(typeof injectPrimitivesStyles(undefined)).toBe('function')
   })
 })

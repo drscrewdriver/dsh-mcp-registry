@@ -33,6 +33,7 @@ import { Connectors, rowLabel, toolNames, type ConnectorRow, type SortKey, type 
 import { MarketDetail, MarketView, type MarketLabels, type MarketSegment } from './views/market.ts'
 import { categoryCounts, entryToConnector, isConnectable, type CatalogEntry } from '../market/catalog.ts'
 import { injectMarketStyles } from './visual/skin-market.ts'
+import { injectPrimitivesStyles } from './visual/primitives.ts'
 import {
   Diagnostics,
   countPhases,
@@ -258,6 +259,8 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachTheme = attachTheme(doc)
   const detachHeader = injectHeaderStyles(doc)
   const detachDrawer = injectDrawerStyles(doc)
+  // Market actions and state views use the shared primitive button classes.
+  const detachPrimitives = injectPrimitivesStyles(doc)
   const detachSkin = injectSkinConnectorsStyles(doc)
   const detachMarketSkin = injectMarketStyles(doc)
   const detachOverviewSkin = injectSkinOverviewStyles(doc)
@@ -916,6 +919,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       detachToolsSkin()
       detachOverviewSkin()
       detachMarketSkin()
+      detachPrimitives()
       detachSkin()
       detachDrawer()
       detachHeader()

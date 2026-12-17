@@ -1,11 +1,11 @@
 # @bdd-source: src/client/visual/primitives.ts
+# @bdd-anchor: PRIMITIVES_STYLE_ID
 # @bdd-anchor: BUTTON_VARIANTS
 # @bdd-anchor: ButtonVariant
 # @bdd-anchor: BUTTON
 # @bdd-anchor: BADGE_TONES
 # @bdd-anchor: BadgeTone
-# @bdd-anchor: BADGE
-# @bdd-hash: bad9885a804f
+# @bdd-hash: 4c6cc50b6cae
 
 Feature: client/visual/primitives
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: client/visual/primitives
 
   Scenario: 【现状】client/visual/primitives 的导出面与锚点一致
     Given 源码文件 "src/client/visual/primitives.ts" 存在于当前工作树
-    And 其导出面包含 `BUTTON_VARIANTS`、`ButtonVariant`、`BUTTON`、`BADGE_TONES`、`BadgeTone`、`BADGE`
+    And 其导出面包含 `PRIMITIVES_STYLE_ID`、`BUTTON_VARIANTS`、`ButtonVariant`、`BUTTON`、`BADGE_TONES`、`BadgeTone`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/client/visual/primitives.feature 的锚点与源码导出一一对应
 
