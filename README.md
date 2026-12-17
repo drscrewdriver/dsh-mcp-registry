@@ -76,6 +76,7 @@ agent 侧：`mcp_registry_status` → `mcp_bridge_list_tools` → `mcp_bridge_ca
 - 刷新失败保留上一份好行并标注过期；注册表文件损坏保留原因（fail-closed），不让空表冒充「没有连接」。
 - 删除连接器需要两次点击（第一次仅上膛）；探活一律走真实 initialize 握手，未知错误码落 `unknown` 而不是「看起来还行」。
 - 截图随 0.3.65 双发后的 profile 装机肉眼核验补上（本次只新增结构化版面说明）。
+ - 截图随 0.3.65 双发后的 profile 装机肉眼核验补上；visual-v2 六张（亮/暗 × 市场/列表/详情）位于 `docs/screenshots/visual-v2/`。
 ## 工程
 
 ```
@@ -133,6 +134,8 @@ dsh-tui 不加载插件的 client 半边（面板/卡片/设置页），也调�
 ## 视觉留档（真宿主截图）
 
 以下四张取自 farm 真宿主（DSH `0.3.0-rc.2`）安装 `dsh-mcp-registry@0.3.73` 后的实际渲染，不是设计稿：
+ 
+ visual-v2 六张（亮/暗 × 市场/列表/详情）位于 `docs/screenshots/visual-v2/`：`market-light.png`、`market-dark.png`、`list-light.png`、`list-dark.png`、`detail-light.png`、`detail-dark.png`。
 
 | 场景 | 取法 | 文件 |
 | --- | --- | --- |

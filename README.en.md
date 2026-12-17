@@ -54,6 +54,7 @@ After installation the sidebar shows an “MCP registry” row that opens a full
 - A failed refresh keeps the last good rows and marks them stale; a damaged registry file keeps the reason (fail-closed) so an empty table never impersonates “no connectors”.
 - Deleting a connector takes two clicks (the first only arms); a probe always performs a real `initialize` handshake and unknown codes land on `unknown`, never “looks fine”.
 - Screenshots are still to be captured after a profile install; this README documents the structure for now.
+ The visual-v2 set of six screenshots (light/dark x market/list/detail) lives in `docs/screenshots/visual-v2/`.
 
 ## Engineering
 
