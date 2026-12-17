@@ -1,3 +1,11 @@
+## 0.3.73 (2026-12-17)
+
+**面板样式真的挂上了：注入器终于有了调用方。**
+
+- `src/client/theme-attach.ts`：`injectThemeStyles` 自 0.3.51 起**没有任何调用方**，于是页面把 `.mcr_` 类名渲染进一份空文档——真宿主实测：35 个带 `.mcr_` 类的节点、0 条带 `.mcr_` 的样式表，等于一张无样式卡片。本模块补上调用方：`attachTheme(doc)` 按渲染时可达的文档注入（显式传入 > 全局 `document`），返回只释放一次引用的 disposer；样式表本身按文档引用计数，多个面板共享同一个 `<style>` 节点。
+- `src/client/panel.ts`：`createPanel` 建节点时 attach，`destroy()` 时释放；无文档的无头渲染仍是安全的空操作。
+- 测试：`npx vitest run tests/theme-attach.test.ts`（6 例：整表注入、跨面板共享与按序释放、重复 dispose 不重复释放、无文档/无 head 不抛、显式文档优先）。
+- 预发布：BDD 镜像 `bdd/client/theme-attach.feature` 与本切片同 commit；正式版为同构建双发。
 ## 0.3.72-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/client/seat-host.feature` 与本切片同 commit；正式版为同构建双发。

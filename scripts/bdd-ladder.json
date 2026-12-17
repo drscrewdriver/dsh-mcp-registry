@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.72",
-  "totalSlices": 43,
+  "to": "0.3.73",
+  "totalSlices": 44,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -539,6 +539,18 @@
       "type": "B",
       "published": {
         "rc": true,
+        "release": false
+      }
+    },
+    {
+      "index": 44,
+      "src": "src/client/theme-attach.ts",
+      "mirror": "bdd/client/theme-attach.feature",
+      "version": "0.3.73",
+      "rcVersion": "0.3.73-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
         "release": false
       }
     }

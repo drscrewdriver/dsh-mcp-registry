@@ -28,23 +28,22 @@ function fakeDoc() {
   const doc = {
     head,
     createElement(tag: string): StyleNode {
-      return {
+      const created: StyleNode = {
         tag,
-        id: "-",
+        id: '-',
         textContent: '',
         parentNode: null,
         remove() {
-          const at = nodes.indexOf(node)
+          const at = nodes.indexOf(created)
           if (at >= 0) nodes.splice(at, 1)
         },
       }
+      return created
     },
     getElementById(id: string): StyleNode | null {
       return nodes.find((node) => node.id === id) ?? null
     },
   }
-  const node: StyleNode = { tag: "", id: "-", textContent: "", parentNode: null, remove() {} }
-  void node
   return { doc: doc as unknown as StyleDocumentLike, nodes }
 }
 
