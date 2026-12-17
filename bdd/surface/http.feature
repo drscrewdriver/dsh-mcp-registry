@@ -1,7 +1,7 @@
 # @bdd-source: src/surface/http.ts
 # @bdd-anchor: GatewayDeps
 # @bdd-anchor: registerMcpRegistryGateway
-# @bdd-hash: fcce2adfd910
+# @bdd-hash: 761140e0ea62
 
 Feature: surface/http
   作为本仓维护者

@@ -70,4 +70,9 @@ export const Config = z.object({
     .description('Hosts allowed for plain (non-TLS) http connectors: exact host, IPv4 CIDR (no wider than /8), or "*.suffix". Empty (the default) keeps the loopback-only rule. 169.254.0.0/16 and 0.0.0.0 can never be listed.')
     .volatile()
     .default([]),
+  catalogUrl: z
+    .string()
+    .description('Optional remote connector-catalog JSON URL for the market. Empty (the default) uses only the bundled, offline catalog; a failed remote fetch falls back to bundled entries and reports the error.')
+    .volatile()
+    .default(''),
 })

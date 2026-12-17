@@ -52,6 +52,7 @@ export interface ResolvedRegistryConfig {
   lazyKeepAlways: string[]
   lazyDescriptionLimit: number
   plainHttpAllowlist: string[]
+  catalogUrl: string
 }
 
 export function resolveConfig(config: RawConfig): ResolvedRegistryConfig {
@@ -70,7 +71,12 @@ export function resolveConfig(config: RawConfig): ResolvedRegistryConfig {
     // Empty by default = the loopback-only rule, unchanged. Shape validation of
     // individual entries happens in the policy module, not by coercion here.
     plainHttpAllowlist: normalizeAllowlist(config.plainHttpAllowlist),
+    catalogUrl: normalizeCatalogUrl(config.catalogUrl),
   }
+}
+
+function normalizeCatalogUrl(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
 }
 
 /** Coerce the keep-always list to a deduped array of non-empty strings. */
@@ -103,6 +109,7 @@ export function apply(ctx: McpRegistryContext, config: RawConfig = {}): void {
     get lazyKeepAlways() { return resolveConfig(config).lazyKeepAlways },
     get lazyDescriptionLimit() { return resolveConfig(config).lazyDescriptionLimit },
     get plainHttpAllowlist() { return resolveConfig(config).plainHttpAllowlist },
+    get catalogUrl() { return resolveConfig(config).catalogUrl },
   }
 
   const bridge = new McpBridge(store, { getProbeTimeoutMs: () => cfg.probeTimeoutMs, getPlainHttpAllowlist: () => cfg.plainHttpAllowlist })
@@ -235,6 +242,7 @@ export function apply(ctx: McpRegistryContext, config: RawConfig = {}): void {
     bridge,
     getEnabled: () => cfg.enabled,
     getPlainHttpAllowlist: () => cfg.plainHttpAllowlist,
+    getCatalogUrl: () => cfg.catalogUrl,
   }
   if (typeof dynamicInject === 'function') {
     dynamicInject.call(ctx, ['webServer'], (sctx: McpRegistryContext) => {

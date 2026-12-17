@@ -30,6 +30,9 @@ import {
 } from './shell.ts'
 import type { Row, StatusSnapshot } from './store.ts'
 import { Connectors, rowLabel, toolNames, type ConnectorRow, type SortKey, type StatusFilter } from './views/connectors.ts'
+import { MarketDetail, MarketView, type MarketLabels, type MarketSegment } from './views/market.ts'
+import { categoryCounts, entryToConnector, isConnectable, type CatalogEntry } from '../market/catalog.ts'
+import { injectMarketStyles } from './visual/skin-market.ts'
 import {
   Diagnostics,
   countPhases,
@@ -131,6 +134,16 @@ export interface PanelHandle {
   destroy(): void
 }
 
+interface MarketCatalogState {
+  entries: CatalogEntry[]
+  categories: Record<string, number>
+  loading: boolean
+  error: string | null
+  source: string
+  fetchedAt: number | null
+  loaded: boolean
+}
+
 interface PanelState {
   tab: PanelTab
   ioOpen: boolean
@@ -161,6 +174,14 @@ interface PanelState {
   exportText: string
   copied: boolean
   details: Record<string, ProbeDetailLike>
+  market: MarketCatalogState
+  marketSegment: MarketSegment | null
+  marketQuery: string
+  marketCategory: string
+  marketSelectedId: string | null
+  marketToken: string
+  marketBusy: boolean
+  marketDetailError: string | null
 }
 
 const EMPTY: StatusSnapshot<Row> = { rows: [], damaged: null, error: null, staleAt: null, loading: true, revision: 0 }
@@ -168,6 +189,22 @@ const EMPTY: StatusSnapshot<Row> = { rows: [], damaged: null, error: null, stale
 function messageOf(error: unknown): string {
   if (error instanceof Error) return error.message
   return typeof error === 'string' ? error : t('stateError')
+}
+
+function marketLabels(): MarketLabels {
+  return {
+    marketTab: t('mktTabMarket'), connectedTab: t('mktTabConnected'), segmentsLabel: t('mktSegmentsLabel'),
+    searchPlaceholder: t('mktSearch'), refresh: t('refresh'),
+    all: t('mktAll'), recommended: t('mktRecommended'), showAll: t('mktShowAll'), groupCount: t('mktGroupCount'), categoriesLabel: t('mktCategoriesLabel'),
+    sourceBundled: t('mktSourceBundled'), sourceRemote: t('mktSourceRemote'), loading: t('mktLoading'),
+    loadErrorTitle: t('mktLoadError'), errorAdvice: t('mktErrorAdvice'), retry: t('retry'),
+    emptyTitle: t('mktEmptyTitle'), emptyHint: t('mktEmptyHint'), addConnector: t('mktAddConnector'),
+    noMatchTitle: t('mktNoMatchTitle'), noMatchHint: t('mktNoMatchHint'),
+    connectedEmptyTitle: t('mktConnectedEmptyTitle'), connectedEmptyHint: t('mktConnectedEmptyHint'),
+    authNone: t('mktAuthNone'), authBearer: t('mktAuthBearer'), connect: t('mktConnect'), config: t('mktConfig'), detail: t('mktDetail'),
+    tags: t('mktTags'), servers: t('mktServers'), authMode: t('mktAuthMode'), homepage: t('mktHomepage'),
+    tokenLabel: t('mktTokenLabel'), tokenPlaceholder: t('mktTokenPlaceholder'),
+  }
 }
 
 function initialState(): PanelState {
@@ -201,6 +238,14 @@ function initialState(): PanelState {
     exportText: '',
     copied: false,
     details: {},
+    market: { entries: [], categories: {}, loading: false, error: null, source: 'bundled', fetchedAt: null, loaded: false },
+    marketSegment: null,
+    marketQuery: '',
+    marketCategory: 'all',
+    marketSelectedId: null,
+    marketToken: '',
+    marketBusy: false,
+    marketDetailError: null,
   }
 }
 
@@ -214,6 +259,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachHeader = injectHeaderStyles(doc)
   const detachDrawer = injectDrawerStyles(doc)
   const detachSkin = injectSkinConnectorsStyles(doc)
+  const detachMarketSkin = injectMarketStyles(doc)
   const detachOverviewSkin = injectSkinOverviewStyles(doc)
   const detachToolsSkin = injectSkinToolsStyles(doc)
   const detachDiagnosticsSkin = injectSkinDiagnosticsStyles(doc)
@@ -237,8 +283,17 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     set({ expanded: [] })
   }
 
+  function closeMarketDrawer(): void {
+    if (state.marketSelectedId === null) return
+    restoreFocus(lastFocus)
+    lastFocus = null
+    set({ marketSelectedId: null, marketToken: '', marketDetailError: null })
+  }
+
   const onKeyDown = function (event?: { key?: string }): void {
-    if (event?.key === 'Escape' && state.expanded.length > 0) closeConnectorDrawer()
+    if (event?.key !== 'Escape') return
+    if (state.expanded.length > 0) closeConnectorDrawer()
+    else if (state.marketSelectedId !== null) closeMarketDrawer()
   }
   docEvents?.addEventListener?.('keydown', onKeyDown)
 
@@ -306,29 +361,88 @@ export function createPanel(deps: PanelDeps): PanelHandle {
           return
         }
         lastFocus = docEvents?.activeElement ?? null
-        set({ expanded: [id] })
+        set({ expanded: [id], marketSelectedId: null })
       },
       probing: state.probing,
     })
-    const skinned = skinConnectors(view, state.connectors.rows as ConnectorRow[], state.connectors)
+    const rows = state.connectors.rows as ConnectorRow[]
+    const skinned = skinConnectors(view, rows, state.connectors)
+    let connected: VNode = skinned
     const drawerId = state.expanded[0]
     const row = drawerId !== undefined
-      ? state.connectors.rows.find((candidate) => candidate.id === drawerId) as unknown as ConnectorRow | undefined
+      ? rows.find((candidate) => candidate.id === drawerId)
       : undefined
-    if (row === undefined) return skinned
-    const tools = toolNames(row)
-    const detail: VNode[] = [
-      h('p', { class: CLASS.stateHint }, t('toolsGrants')),
-      tools.length === 0
-        ? h('p', { class: CLASS.stateHint, 'data-cell': 'no-tools' }, t('grantsNone'))
-        : h('div', { class: CLASS.list }, ...tools.map((name) => h('span', { class: CLASS.chip, 'data-tool': name }, name))),
-    ]
-    return h('div', { class: 'mcr_connectors_view' }, skinned, DrawerVisual({
-      title: rowLabel(row),
-      onClose: closeConnectorDrawer,
-      closeLabel: t('close'),
-      children: detail,
-    }))
+    if (row !== undefined) {
+      const tools = toolNames(row)
+      const detail: VNode[] = [
+        h('p', { class: CLASS.stateHint }, t('toolsGrants')),
+        tools.length === 0
+          ? h('p', { class: CLASS.stateHint, 'data-cell': 'no-tools' }, t('grantsNone'))
+          : h('div', { class: CLASS.list }, ...tools.map((name) => h('span', { class: CLASS.chip, 'data-tool': name }, name))),
+      ]
+      connected = h('div', { class: 'mcr_connectors_view' }, skinned, DrawerVisual({
+        title: rowLabel(row),
+        onClose: closeConnectorDrawer,
+        closeLabel: t('close'),
+        children: detail,
+      }))
+    }
+
+    const segment: MarketSegment = state.marketSegment ?? (rows.length > 0 ? 'connected' : 'market')
+    const labels = marketLabels()
+    const catalogView = MarketView({
+      entries: state.market.entries,
+      categories: state.market.categories,
+      loading: state.market.loading,
+      error: state.market.error,
+      source: state.market.source,
+      fetchedAt: state.market.fetchedAt,
+      segment,
+      query: state.marketQuery,
+      category: state.marketCategory,
+      connectedIds: rows.map((entry) => entry.id),
+      labels,
+      connectedContent: connected,
+      onSegment: function (next: MarketSegment): void {
+        set({ marketSegment: next, marketSelectedId: null, expanded: [] })
+        if (next === 'market' && !state.market.loaded && !state.market.loading) void loadCatalog(false)
+      },
+      onQuery: function (next: string): void { set({ marketQuery: next }) },
+      onCategory: function (next: string): void { set({ marketCategory: next }) },
+      onShowAll: function (category: string): void { set({ marketCategory: category }) },
+      onRetry: function (): void { void loadCatalog(false) },
+      onRefresh: function (): void { void loadCatalog(true) },
+      onOpen: function (entry: CatalogEntry): void {
+        lastFocus = docEvents?.activeElement ?? null
+        set({ marketSelectedId: entry.id, marketToken: '', marketDetailError: null, expanded: [] })
+      },
+      onConnect: function (entry: CatalogEntry, token: string): void { void connectCatalog(entry, token) },
+      onConfig: function (id: string): void { openConnectedConfig(id) },
+      onAdd: function (): void { openIo() },
+    })
+
+    const selected = state.marketSelectedId !== null
+      ? state.market.entries.find((entry) => entry.id === state.marketSelectedId)
+      : undefined
+    const marketDrawer = selected !== undefined && segment === 'market'
+      ? DrawerVisual({
+          title: selected.name,
+          onClose: closeMarketDrawer,
+          closeLabel: t('close'),
+          children: [MarketDetail({
+            entry: selected,
+            connected: rows.some((entry) => entry.id === selected.id),
+            token: state.marketToken,
+            busy: state.marketBusy,
+            error: state.marketDetailError,
+            labels,
+            onToken: function (next: string): void { set({ marketToken: next, marketDetailError: null }) },
+            onConnect: function (entry: CatalogEntry, token: string): void { void connectCatalog(entry, token) },
+            onConfig: function (id: string): void { openConnectedConfig(id) },
+          })],
+        })
+      : null
+    return h('div', { class: 'mcr_market_shell', 'data-segment': segment }, catalogView, marketDrawer)
   }
 
   function toolsBody(): VNode {
@@ -438,6 +552,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     if (state.ioOpen) return ioBody()
     if (state.tab === 'settings') return settingsBody()
     if (state.tab === 'tools') return toolsBody()
+    if (state.tab === 'connectors') return connectorsBody()
     if (state.connectors.loading && state.connectors.rows.length === 0) return LoadingState({ label: t('stateLoading') })
     if (state.connectors.error && state.connectors.rows.length === 0) {
       return ErrorState({
@@ -446,7 +561,6 @@ export function createPanel(deps: PanelDeps): PanelHandle {
         retryLabel: t('retry'),
       })
     }
-    if (state.tab === 'connectors') return connectorsBody()
     if (state.tab === 'policy') return policyBody()
     if (state.tab === 'diagnostics') return diagnosticsBody()
     return overviewBody()
@@ -533,6 +647,71 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       state.connectors = failedSnapshot(state.connectors, messageOf(error), now())
     }
     paint()
+  }
+
+  async function loadCatalog(refresh: boolean): Promise<void> {
+    if (state.market.loading) return
+    state.market = { ...state.market, loading: true, error: null }
+    paint()
+    try {
+      const value = await deps.api(refresh ? 'catalog-refresh' : 'catalog')
+      const entries: CatalogEntry[] = value && Array.isArray(value.entries) ? value.entries as CatalogEntry[] : []
+      const categories = value && value.categories && typeof value.categories === 'object' && !Array.isArray(value.categories)
+        ? value.categories as Record<string, number>
+        : categoryCounts(entries)
+      const error = value && typeof value.error === 'string' && value.error.length > 0 ? value.error : null
+      state.market = {
+        entries,
+        categories,
+        loading: false,
+        error,
+        source: value && typeof value.source === 'string' ? value.source : 'bundled',
+        fetchedAt: value && typeof value.fetchedAt === 'number' ? value.fetchedAt : null,
+        loaded: true,
+      }
+    } catch (error) {
+      state.market = { ...state.market, loading: false, error: messageOf(error), loaded: true }
+    }
+    paint()
+  }
+
+  function openConnectedConfig(id: string): void {
+    set({ marketSegment: 'connected', expanded: [id], marketSelectedId: null, marketToken: '', marketDetailError: null, pendingRemove: null })
+  }
+
+  async function connectCatalog(entry: CatalogEntry, token: string): Promise<void> {
+    if (state.marketBusy) return
+    if (!isConnectable(entry)) {
+      set({ marketDetailError: t('mktNotConnectable') })
+      return
+    }
+    if (entry.auth === 'bearer' && token.trim() === '') {
+      set({ marketDetailError: t('mktTokenRequired') })
+      return
+    }
+    const existing = state.connectors.rows.find((row) => row.id === entry.id)
+    if (existing !== undefined) {
+      openConnectedConfig(entry.id)
+      return
+    }
+    set({ marketBusy: true, marketDetailError: null })
+    let added = false
+    try {
+      await deps.api('add', { id: entry.id, connector: entryToConnector(entry, token.trim()) })
+      added = true
+      await deps.api('probe', { id: entry.id })
+    } catch (error) {
+      if (added) await refresh()
+      state.marketBusy = false
+      state.marketDetailError = t('mktConnectFailed', { message: messageOf(error) })
+      paint()
+      return
+    }
+    await refresh()
+    set({
+      marketBusy: false, marketSelectedId: null, marketToken: '', marketDetailError: null,
+      marketSegment: 'connected', expanded: [entry.id], pendingRemove: null,
+    })
   }
 
   async function refreshTools(): Promise<void> {
@@ -718,6 +897,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     if (next === 'tools') void refreshTools()
     if (next === 'policy') void loadPolicyTools()
     if (next === 'overview' || next === 'connectors' || next === 'policy' || next === 'diagnostics') void refresh()
+    if (next === 'connectors' && !state.market.loaded && !state.market.loading) void loadCatalog(false)
   }
 
   paint()
@@ -735,6 +915,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       detachDiagnosticsSkin()
       detachToolsSkin()
       detachOverviewSkin()
+      detachMarketSkin()
       detachSkin()
       detachDrawer()
       detachHeader()

@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.88",
-  "totalSlices": 59,
+  "to": "0.3.92",
+  "totalSlices": 63,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -732,6 +732,54 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 60,
+      "src": "src/market/catalog.ts",
+      "mirror": "bdd/market/catalog.feature",
+      "version": "0.3.89",
+      "rcVersion": "0.3.89-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
+      }
+    },
+    {
+      "index": 61,
+      "src": "src/market/catalog-remote.ts",
+      "mirror": "bdd/market/catalog-remote.feature",
+      "version": "0.3.90",
+      "rcVersion": "0.3.90-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
+      }
+    },
+    {
+      "index": 62,
+      "src": "src/client/visual/skin-market.ts",
+      "mirror": "bdd/client/visual/skin-market.feature",
+      "version": "0.3.91",
+      "rcVersion": "0.3.91-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
+      }
+    },
+    {
+      "index": 63,
+      "src": "src/client/views/market.ts",
+      "mirror": "bdd/client/views/market.feature",
+      "version": "0.3.92",
+      "rcVersion": "0.3.92-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],

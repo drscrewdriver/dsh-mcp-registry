@@ -1,3 +1,37 @@
+## 0.3.92 (2026-12-17)
+
+**MCP 连接器市场接线：连接器页签分段 市场|已连接、详情抽屉、连接动作 add→probe。**
+
+- `src/client/views/market.ts`：`MarketView`（分段、搜索、分类胶囊计数、推荐区、按分类分组+查看全部、卡片网格、骨架/错误/空态）、`MarketDetail`（bearer token 输入与连接/配置按钮）、`marketGroups` 纯函数。
+- 接线：`src/client/panel.ts` 市场状态与连接/配置动作，`src/surface/http.ts` 的 `catalog` / `catalog-refresh` 路由，`src/config.ts` 的 `catalogUrl`（默认空），`src/client/i18n.ts` zh/en 词条。
+- 测试：`tests/views-market.test.ts`（18 例）、`tests/panel.test.ts`（+3 集成）、`tests/surface-http.test.ts`（+3 路由/配置）。
+- B 切片：BDD 镜像 `bdd/client/views/market.feature` 对应 `src/client/views/market.ts`。
+
+## 0.3.91 (2026-12-17)
+
+**MCP 连接器市场 v2 皮肤：3/2/1 栅格、featured 描边、胶囊、焦点环与减少动效全停。**
+
+- `src/client/visual/skin-market.ts`：`SKIN_MARKET` 类名组、`marketSkinCss()`（容器查询 + `@supports not` 回退、hover e1、`:focus-visible`）、`injectMarketStyles` refcount。
+- 测试：`tests/visual-skin-market.test.ts`（8 例，含无裸色与样式注入 refcount）。
+- B 切片：BDD 镜像 `bdd/client/visual/skin-market.feature` 对应 `src/client/visual/skin-market.ts`。
+
+## 0.3.90 (2026-12-17)
+
+**远程连接器目录：有界抓取、ETag/304 缓存与失败回退内置目录。**
+
+- `src/market/catalog-remote.ts`：`fetchRemoteCatalog`（全局 fetch + AbortController 超时 + 流式 512KB 上限 + JSON 校验）、`resolveCatalog`（`~/.dsh/mcp-registry/catalog-cache.json` 缓存、304 复用、远程同 id 覆盖、失败回退内置并带 error）。
+- 测试：`tests/market-catalog-remote.test.ts`（10 例：超时、超大小、304、坏 JSON、网络失败、回退）。
+- B 切片：BDD 镜像 `bdd/market/catalog-remote.feature` 对应 `src/market/catalog-remote.ts`。
+
+## 0.3.89 (2026-12-17)
+
+**内置 MCP 连接器目录（6 条）与纯函数数据层。**
+
+- `src/market/catalog.ts`：`CatalogEntry`、`BUNDLED_CATALOG`（Filesystem/Memory/Sequential Thinking/Playwright 走 npx；Context7/DeepWiki 走 streamable-http；auth 仅 none|bearer）、`validateCatalog`（丢弃坏条目并回报 dropped）、`mergeCatalog`、`categoryCounts`、`listCatalog`、`entryToConnector`、`isConnectable`。
+- 包名用 `npm view` 核对（server-filesystem 2.4.3 / server-memory 2.2.3 / server-sequential-thinking 2.2.1 / @playwright/mcp 0.0.87 / @upstash/context7-mcp 4.9.13）；Context7 与 DeepWiki 远程 initialize 实测 HTTP 200。
+- 测试：`tests/market-catalog.test.ts`（11 例）。
+- B 切片：BDD 镜像 `bdd/market/catalog.feature` 对应 `src/market/catalog.ts`。
+
 ## 0.3.88-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/client/visual/dark-parity.feature` 与本切片同 commit；正式版为同构建双发。

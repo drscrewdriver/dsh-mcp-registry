@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { PANEL_TABS, createPanel, failedSnapshot, statusOf, tabSpecs, type PanelApi } from '../src/client/panel.ts'
 import { t } from '../src/client/i18n.ts'
+import { BUNDLED_CATALOG } from '../src/market/catalog.ts'
 
 /** A tiny DOM the vnode renderer can mount into (no jsdom in this repo). */
 class El {
@@ -164,5 +165,112 @@ describe('snapshot adapters', () => {
     expect(failed.rows).toEqual([{ id: 'a' }])
     expect(failed.error).toBe('offline')
     expect(failed.staleAt).toBe(42)
+  })
+})
+describe('connector market integration', () => {
+  async function settle(rounds = 12): Promise<void> {
+    for (let i = 0; i < rounds; i += 1) await Promise.resolve()
+  }
+  function openConnectors(panel: ReturnType<typeof createPanel>): void {
+    tabButtons(panel.node).find((tab) => tab.attrs.id === 'mcr_tab_connectors')!.fire('click')
+  }
+  function cardOf(panel: ReturnType<typeof createPanel>, id: string): El | undefined {
+    return walk(panel.node).find((node) => node.attrs['data-entry'] === id && node.className.split(/\s+/).includes('mcr_v2_market_card'))
+  }
+
+  it('loads the catalog on entering connectors, renders cards, and refreshes via catalog-refresh', async () => {
+    const doc = fakeDoc()
+    const api = apiStub({
+      status: async () => ({ connectors: [] }),
+      catalog: async () => ({
+        entries: BUNDLED_CATALOG, categories: { '开发工具': 2, '效率工具': 2, '知识检索': 2 },
+        source: 'bundled', fetchedAt: null, error: null,
+      }),
+      'catalog-refresh': async () => ({
+        entries: BUNDLED_CATALOG.slice(0, 1), categories: { '开发工具': 1 },
+        source: 'remote', fetchedAt: 123, error: null,
+      }),
+    })
+    const panel = createPanel({ api, doc, now: () => 1 })
+    await panel.refresh()
+    openConnectors(panel)
+    await settle()
+    expect(api).toHaveBeenCalledWith('catalog')
+    expect(byAction(panel.node, 'market-chip-all')).toHaveLength(1)
+    expect(byAction(panel.node, 'market-chip-all')[0]!.attrs['data-count']).toBe('6')
+    const card = cardOf(panel, 'filesystem')
+    expect(card).toBeDefined()
+    expect(card!.textContent).toContain('Filesystem')
+    expect(byAction(card!, 'market-connect')).toHaveLength(1)
+    byAction(panel.node, 'market-refresh')[0]!.fire('click')
+    await settle()
+    expect(api).toHaveBeenCalledWith('catalog-refresh')
+    expect(byAction(panel.node, 'market-chip-all')[0]!.attrs['data-count']).toBe('1')
+  })
+
+  it('connects by add then probe and lands on the connected segment', async () => {
+    const doc = fakeDoc()
+    let rows: Record<string, unknown>[] = []
+    const api = apiStub({
+      status: async () => ({ connectors: rows }),
+      catalog: async () => ({
+        entries: [BUNDLED_CATALOG[0]!], categories: { '开发工具': 1 }, source: 'bundled', fetchedAt: null, error: null,
+      }),
+      add: async (body: unknown) => {
+        const record = body as Record<string, unknown>
+        rows = [{ id: record.id, name: 'Filesystem', transport: 'stdio', command: 'npx', enabled: false, pendingConfirmation: true, probe: { ok: true }, toolPermissions: {} }]
+        return { connector: { id: record.id } }
+      },
+      probe: async () => ({ outcome: { ok: true }, detail: {} }),
+    })
+    const panel = createPanel({ api, doc, now: () => 1 })
+    await panel.refresh()
+    openConnectors(panel)
+    await settle()
+    const connect = byAction(cardOf(panel, 'filesystem')!, 'market-connect')[0]!
+    connect.fire('click')
+    await settle(16)
+    const calls = (api as unknown as { mock: { calls: Array<[string, Record<string, unknown>]> } }).mock.calls
+    const addAt = calls.findIndex((call) => call[0] === 'add')
+    const probeAt = calls.findIndex((call) => call[0] === 'probe')
+    expect(addAt).toBeGreaterThan(-1)
+    expect(probeAt).toBeGreaterThan(addAt)
+    const payload = calls[addAt]![1]!
+    expect(payload.id).toBe('filesystem')
+    expect(payload.connector).toMatchObject({
+      name: 'Filesystem', transport: 'stdio', command: 'npx', url: '',
+      args: ['-y', '@modelcontextprotocol/server-filesystem', '.'], authType: 'none', authToken: '',
+    })
+    expect(api).toHaveBeenCalledWith('probe', { id: 'filesystem' })
+    expect(byAction(panel.node, 'market-segment-connected')[0]!.attrs['aria-selected']).toBe('true')
+    expect(panel.node.textContent).toContain(t('toolsGrants'))
+  })
+
+  it('shows 配置 for an already-connected card and opens the connected drawer', async () => {
+    const doc = fakeDoc()
+    const rows = [{
+      id: 'memory', name: 'Memory', transport: 'stdio', command: 'npx', enabled: true,
+      probe: { ok: true }, toolPermissions: { read: 'allow' }, grantedTools: ['read'],
+    }]
+    const api = apiStub({
+      status: async () => ({ connectors: rows }),
+      catalog: async () => ({ entries: BUNDLED_CATALOG, categories: { '效率工具': 2, '开发工具': 2, '知识检索': 2 }, source: 'bundled', fetchedAt: null, error: null }),
+    })
+    const panel = createPanel({ api, doc, now: () => 1 })
+    await panel.refresh()
+    openConnectors(panel)
+    await settle()
+    expect(byAction(panel.node, 'market-segment-connected')[0]!.attrs['aria-selected']).toBe('true')
+    byAction(panel.node, 'market-segment-market')[0]!.fire('click')
+    await settle()
+    const card = cardOf(panel, 'memory')!
+    expect(byAction(card, 'market-connect')).toHaveLength(0)
+    const config = byAction(card, 'market-config')[0]!
+    expect(config.textContent).toBe(t('mktConfig'))
+    config.fire('click')
+    await settle()
+    expect(byAction(panel.node, 'market-segment-connected')[0]!.attrs['aria-selected']).toBe('true')
+    expect(byAction(panel.node, 'market-config')).toHaveLength(0)
+    expect(panel.node.textContent).toContain(t('toolsGrants'))
   })
 })

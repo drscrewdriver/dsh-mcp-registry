@@ -1,6 +1,6 @@
 # @bdd-source: src/config.ts
 # @bdd-anchor: Config
-# @bdd-hash: db26a021265e
+# @bdd-hash: 62f7af7077d0
 
 Feature: config
   作为本仓维护者

@@ -21,6 +21,8 @@ import { importMcpJson, McpImportError } from '../io/import.ts'
 import { exportMcpJson } from '../io/export.ts'
 import { aggregateTools } from './aggregate.ts'
 import type { McpRegistryContext } from '../types.ts'
+import { categoryCounts } from '../market/catalog.ts'
+import { resolveCatalog, type ResolvedCatalog } from '../market/catalog-remote.ts'
 
 const API_PREFIX = '/mcp-registry/api'
 
@@ -66,6 +68,10 @@ export interface GatewayDeps {
   getEnabled(): boolean
   /** Current plaintext-http grant list; read per request so a settings change bites immediately. */
   getPlainHttpAllowlist(): string[]
+  /** Optional remote catalog URL (empty = bundled only). */
+  getCatalogUrl?(): string
+  /** Test seam; defaults to the real bounded fetch + cache resolver. */
+  resolveCatalog?(options: { url?: string }): Promise<ResolvedCatalog>
 }
 
 export function registerMcpRegistryGateway(ctx: McpRegistryContext, deps: GatewayDeps): unknown {
@@ -132,6 +138,22 @@ export function registerMcpRegistryGateway(ctx: McpRegistryContext, deps: Gatewa
               ...publicView(c),
               probe: bridge.probeCache.get(c.id) ?? null,
             })),
+          }))
+          return
+        }
+
+        if (method === 'catalog' || method === 'catalog-refresh') {
+          const resolver = deps.resolveCatalog ?? resolveCatalog
+          const resolved = await resolver({ url: deps.getCatalogUrl?.() ?? '' })
+          writeJson(res, 200, envelopeOk({
+            entries: resolved.entries,
+            categories: categoryCounts(resolved.entries),
+            source: resolved.source,
+            fetchedAt: resolved.fetchedAt,
+            error: resolved.error,
+            dropped: resolved.dropped,
+            cached: resolved.cached,
+            refreshed: method === 'catalog-refresh',
           }))
           return
         }
