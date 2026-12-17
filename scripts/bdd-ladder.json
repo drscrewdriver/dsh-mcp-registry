@@ -719,7 +719,7 @@
       "type": "B",
       "published": {
         "rc": true,
-        "release": false
+        "release": true
       }
     }
   ],
