@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.87",
-  "totalSlices": 58,
+  "to": "0.3.88",
+  "totalSlices": 59,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -720,6 +720,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 59,
+      "src": "src/client/visual/dark-parity.ts",
+      "mirror": "bdd/client/visual/dark-parity.feature",
+      "version": "0.3.88",
+      "rcVersion": "0.3.88-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],

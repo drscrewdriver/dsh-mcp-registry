@@ -54,6 +54,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.88 (2026-12-17)
+
+**暗色对等：徽标底/次文/边框对比度修正（令牌 pair 表驱动，≥4.5）。**
+
+- `src/client/visual/dark-parity.ts`：`relativeLuminance`/`contrastRatio`、`DARK_PAIRS`（6 组暗色 pair，全部 ≥4.5）、`darkParityCss()`/`injectDarkParityStyles`。
+- `src/client/panel.ts`：注入暗色对等样式表并在销毁时释放。
+- 测试：`tests/visual-dark-parity.test.ts`（4 例；对比度计算与全部 pair 断言、无裸 hex）。
+- 暗色截图 3 张并入 Phase 2 验收收口（见 task_5_3）。
+- B 切片：BDD 镜像 `bdd/client/visual/dark-parity.feature` 对应 `src/client/visual/dark-parity.ts`。
+
 ## 0.3.87 (2026-12-17)
 
 **统一动效：显式过渡属性、焦点环与减少动效全停（transition: all 清零）。**
