@@ -46,6 +46,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.86 (2026-12-17)
+
+**策略控制台皮：Connection / Server / Tool 三层分组 + 预览与回滚区。**
+
+- `src/client/visual/skin-policy.ts`：`layerIndent`/`groupPolicyLayers` 层级纯函数、`rollbackDisabled` 回滚按钮禁用规则、`renderLayerGroups`、`skinPolicy` 卡片/预览/回滚皮肤、`policySkinCss()`/`injectSkinPolicyStyles`。
+- `src/client/panel.ts`：策略页接入皮肤并按 draft 脏状态控制回滚按钮。
+- 测试：`tests/visual-skin-policy.test.ts`（6 例，回退即红）。
+- 截图 2 张并入 Phase 2 验收收口（见 task_5_3）。
+- B 切片：BDD 镜像 `bdd/client/visual/skin-policy.feature` 对应 `src/client/visual/skin-policy.ts`。
+
 ## 0.3.85 (2026-12-17)
 
 **诊断时间线皮：固定阶段顺序、失败码建议表与阶段染边。**

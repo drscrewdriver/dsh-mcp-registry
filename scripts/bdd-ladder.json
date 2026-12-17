@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.85",
-  "totalSlices": 56,
+  "to": "0.3.86",
+  "totalSlices": 57,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -696,6 +696,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 57,
+      "src": "src/client/visual/skin-policy.ts",
+      "mirror": "bdd/client/visual/skin-policy.feature",
+      "version": "0.3.86",
+      "rcVersion": "0.3.86-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],

@@ -60,6 +60,7 @@ import { applyProbeOutcome, injectSkinConnectorsStyles, skinConnectors } from '.
 import { injectSkinOverviewStyles, skinOverview } from './visual/skin-overview.ts'
 import { injectSkinToolsStyles, skinTools } from './visual/skin-tools.ts'
 import { injectSkinDiagnosticsStyles, skinDiagnostics } from './visual/skin-diagnostics.ts'
+import { injectSkinPolicyStyles, skinPolicy } from './visual/skin-policy.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -214,6 +215,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachOverviewSkin = injectSkinOverviewStyles(doc)
   const detachToolsSkin = injectSkinToolsStyles(doc)
   const detachDiagnosticsSkin = injectSkinDiagnosticsStyles(doc)
+  const detachPolicySkin = injectSkinPolicyStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -354,7 +356,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   }
 
   function policyBody(): VNode {
-    return Policy({
+    const view = Policy({
       snapshot: state.connectors as unknown as StatusSnapshot<PermitConnector>,
       selected: state.selected,
       draft: state.draft,
@@ -374,6 +376,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       onSubmit: submitPolicy,
       onDiscard: function (): void { set({ draft: null, conflict: null }) },
     })
+    return skinPolicy(view, { dirty: state.draft !== null })
   }
 
   function diagnosticsBody(): VNode {
@@ -722,6 +725,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
       docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachPolicySkin()
       detachDiagnosticsSkin()
       detachToolsSkin()
       detachOverviewSkin()
