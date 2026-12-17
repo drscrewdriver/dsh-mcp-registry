@@ -42,6 +42,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.85 (2026-12-17)
+
+**诊断时间线皮：固定阶段顺序、失败码建议表与阶段染边。**
+
+- `src/client/visual/skin-diagnostics.ts`：`orderedStages` 阶段顺序纯函数、`FAILURE_ADVICE`/`suggestionForCode` 失败码→建议映射、`skinDiagnostics` 卡片/时间线皮肤、`diagnosticsSkinCss()`/`injectSkinDiagnosticsStyles`。
+- `src/client/panel.ts`：诊断页接入时间线皮肤并注入样式表。
+- 测试：`tests/visual-skin-diagnostics.test.ts`（6 例，回退即红）。
+- 截图 2 张并入 Phase 2 验收收口（见 task_5_3）。
+- B 切片：BDD 镜像 `bdd/client/visual/skin-diagnostics.feature` 对应 `src/client/visual/skin-diagnostics.ts`。
+
 ## 0.3.84 (2026-12-17)
 
 **工具检索皮：结果卡化 + 参数树三层层级（含循环保护与缺字段 —）。**

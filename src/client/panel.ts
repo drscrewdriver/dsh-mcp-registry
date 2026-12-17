@@ -59,6 +59,7 @@ import { DrawerVisual, injectDrawerStyles, restoreFocus } from './visual/drawer.
 import { applyProbeOutcome, injectSkinConnectorsStyles, skinConnectors } from './visual/skin-connectors.ts'
 import { injectSkinOverviewStyles, skinOverview } from './visual/skin-overview.ts'
 import { injectSkinToolsStyles, skinTools } from './visual/skin-tools.ts'
+import { injectSkinDiagnosticsStyles, skinDiagnostics } from './visual/skin-diagnostics.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -212,6 +213,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachSkin = injectSkinConnectorsStyles(doc)
   const detachOverviewSkin = injectSkinOverviewStyles(doc)
   const detachToolsSkin = injectSkinToolsStyles(doc)
+  const detachDiagnosticsSkin = injectSkinDiagnosticsStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -375,7 +377,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   }
 
   function diagnosticsBody(): VNode {
-    return Diagnostics({
+    const view = Diagnostics({
       snapshot: state.connectors as unknown as StatusSnapshot<DiagnosticsRow>,
       phase: state.phase,
       now: now(),
@@ -383,6 +385,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       onProbe: function (id: string): void { void probe(id) },
       onProbeAll: function (): void { void sweep() },
     })
+    return skinDiagnostics(view)
   }
 
   function settingsBody(): VNode {
@@ -719,6 +722,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
       docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachDiagnosticsSkin()
       detachToolsSkin()
       detachOverviewSkin()
       detachSkin()
