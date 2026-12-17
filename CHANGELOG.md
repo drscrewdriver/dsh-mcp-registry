@@ -34,6 +34,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.83 (2026-12-17)
+
+**总览皮：KPI 卡（连接/工具/异常）+ 严重度排序异常列表。**
+
+- `src/client/visual/skin-overview.ts`：`formatKpi` 数字格式纯函数、`anomalySeverity`/`sortAnomalies`（高严重度优先）、`skinOverview` 将 Overview 树包成 KPI 卡与异常行皮、`overviewSkinCss()`/`injectSkinOverviewStyles`。
+- `src/client/panel.ts`：总览视图接入皮肤并注入样式表。
+- 测试：`tests/visual-skin-overview.test.ts`（6 例，回退即红）。
+- 截图 2 张并入 Phase 2 验收收口（见 task_5_3）。
+- B 切片：BDD 镜像 `bdd/client/visual/skin-overview.feature` 对应 `src/client/visual/skin-overview.ts`。
+
 ## 0.3.82 (2026-12-17)
 
 **连接市场卡化（重点面）：状态点、工具数徽标、探活动作与局部更新。**

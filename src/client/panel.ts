@@ -57,6 +57,7 @@ import { Tools, type ToolRow, type ToolStatusFilter } from './views/tools.ts'
 import { HeaderVisual, TabBarVisual, injectHeaderStyles } from './visual/header.ts'
 import { DrawerVisual, injectDrawerStyles, restoreFocus } from './visual/drawer.ts'
 import { applyProbeOutcome, injectSkinConnectorsStyles, skinConnectors } from './visual/skin-connectors.ts'
+import { injectSkinOverviewStyles, skinOverview } from './visual/skin-overview.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -208,6 +209,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachHeader = injectHeaderStyles(doc)
   const detachDrawer = injectDrawerStyles(doc)
   const detachSkin = injectSkinConnectorsStyles(doc)
+  const detachOverviewSkin = injectSkinOverviewStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -257,13 +259,14 @@ export function createPanel(deps: PanelDeps): PanelHandle {
 
   // ── the six tabs ──────────────────────────────────────────────────────────
   function overviewBody(): VNode {
-    return Overview({
+    const view = Overview({
       snapshot: state.connectors as unknown as StatusSnapshot<OverviewRow>,
       probing: state.sweeping,
       onProbeAll: function (): void { void sweep() },
       onImport: openIo,
       onRefresh: function (): void { void refresh() },
     })
+    return skinOverview(view)
   }
 
   function connectorsBody(): VNode {
@@ -713,6 +716,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
       docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachOverviewSkin()
       detachSkin()
       detachDrawer()
       detachHeader()
