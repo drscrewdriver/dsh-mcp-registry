@@ -730,7 +730,7 @@
       "rcVersion": "0.3.88-rc.1",
       "type": "B",
       "published": {
-        "rc": false,
+        "rc": true,
         "release": false
       }
     }
