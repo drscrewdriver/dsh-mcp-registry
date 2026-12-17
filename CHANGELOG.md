@@ -6,6 +6,14 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.76 (2026-12-17)
+
+**原语层：按钮 / 徽标 / 胶囊 / 骨架等 8 个视觉原语。**
+
+- `src/client/visual/primitives.ts`：`Button(primary|ghost|danger|icon)`、`Badge(5 tone)`、`Chip`、`Leading`、`Divider`、`Skeleton(row|card|text)`、`Kbd`、`Spinner`；每个原语含 hover/active/focus-visible/disabled 四态与 120ms 过渡，徽标走 tertiary 底 + primary 字。
+- 测试：`tests/visual-primitives.test.ts`（5 例，回退即红）。
+- B 切片：BDD 镜像 `bdd/client/visual/primitives.feature` 对应 `src/client/visual/primitives.ts`。
+
 ## 0.3.75 (2026-12-17)
 
 **视觉设计系统 v2：令牌层落地。**
