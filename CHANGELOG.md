@@ -1,3 +1,7 @@
+## 0.3.87-rc.1 (2026-12-17)
+
+- 预发布：BDD 镜像 `bdd/client/visual/motion.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 0.3.86-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/client/visual/skin-policy.feature` 与本切片同 commit；正式版为同构建双发。
