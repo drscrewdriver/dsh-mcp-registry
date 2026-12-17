@@ -50,6 +50,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.87 (2026-12-17)
+
+**统一动效：显式过渡属性、焦点环与减少动效全停（transition: all 清零）。**
+
+- `src/client/visual/motion.ts`：`transitionFor`（过滤 all 的显式属性）、`motionCss()`（焦点环/ shimmer / `prefers-reduced-motion` 全停）、`injectMotionStyles`。
+- `src/client/panel.ts`：面板注入统一动效样式表并在销毁时释放。
+- 测试：`tests/visual-motion.test.ts`（4 例；扫描 visual 目录断言 transition all 计数 0）。
+- S3 无新截图。
+- B 切片：BDD 镜像 `bdd/client/visual/motion.feature` 对应 `src/client/visual/motion.ts`。
+
 ## 0.3.86 (2026-12-17)
 
 **策略控制台皮：Connection / Server / Tool 三层分组 + 预览与回滚区。**

@@ -61,6 +61,7 @@ import { injectSkinOverviewStyles, skinOverview } from './visual/skin-overview.t
 import { injectSkinToolsStyles, skinTools } from './visual/skin-tools.ts'
 import { injectSkinDiagnosticsStyles, skinDiagnostics } from './visual/skin-diagnostics.ts'
 import { injectSkinPolicyStyles, skinPolicy } from './visual/skin-policy.ts'
+import { injectMotionStyles } from './visual/motion.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -216,6 +217,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachToolsSkin = injectSkinToolsStyles(doc)
   const detachDiagnosticsSkin = injectSkinDiagnosticsStyles(doc)
   const detachPolicySkin = injectSkinPolicyStyles(doc)
+  const detachMotion = injectMotionStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -725,6 +727,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
       docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachMotion()
       detachPolicySkin()
       detachDiagnosticsSkin()
       detachToolsSkin()

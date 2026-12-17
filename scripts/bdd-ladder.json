@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.86",
-  "totalSlices": 57,
+  "to": "0.3.87",
+  "totalSlices": 58,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -708,6 +708,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 58,
+      "src": "src/client/visual/motion.ts",
+      "mirror": "bdd/client/visual/motion.feature",
+      "version": "0.3.87",
+      "rcVersion": "0.3.87-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],
