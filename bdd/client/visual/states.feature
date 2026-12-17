@@ -5,7 +5,7 @@
 # @bdd-anchor: EmptyVisualProps
 # @bdd-anchor: ErrorVisualProps
 # @bdd-anchor: skeletonMetrics
-# @bdd-hash: 4c90981cfba0
+# @bdd-hash: 80f4ba241121
 
 Feature: client/visual/states
   作为本仓维护者
