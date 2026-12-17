@@ -12,6 +12,7 @@
  */
 import { t } from './i18n.ts'
 import { createGateway, createPanel } from './panel.ts'
+import { renderRow } from './seat-row.ts'
 import { installSeat } from './seat.ts'
 import { render } from './shell.ts'
 import { Settings } from './views/settings.ts'
@@ -125,7 +126,12 @@ function apply(ctx: any): void {
     }, [])
     return React.createElement('div', { className: 'mcr_mount', ref: host })
   }
-  const seat = installSeat(ctx, { render: function (): any { return React.createElement(McpPanel) } })
+  const seat = installSeat(ctx, {
+    render: function (): any { return React.createElement(McpPanel) },
+    // `sidebar.panellist` is the row ICON list (16/18 px, host PanelIcon.tsx): it gets the
+    // glyph, never the panel. Registering the panel there is what blew up the sidebar row.
+    renderRow: renderRow,
+  })
   ctx.effect?.(function (): () => void { return function (): void { seat.dispose() } })
 
   // Face 2: family settings tab (a TAB inside the shared 起子插件设置 section).

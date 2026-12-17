@@ -5,7 +5,7 @@
 # @bdd-anchor: DEFAULT_SEAT_ID
 # @bdd-anchor: DEFAULT_ORDER
 # @bdd-anchor: SlotMetaLike
-# @bdd-hash: 5ca2e7569c9c
+# @bdd-hash: 00714e9e01a2
 
 Feature: client/seat
   作为本仓维护者

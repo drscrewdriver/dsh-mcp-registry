@@ -1,3 +1,14 @@
+## 0.3.74 (2026-12-17)
+
+**侧栏那一行不再被整块面板撑爆：`sidebar.panellist` 是行图标槽，面板只进 `main`。**
+
+- 真机根因（0.3.0-rc.2 DOM 实测）：宿主 `ui-sidebar/src/client/PanelIcon.tsx` 用 `renderSlot('sidebar.panellist', { size: wide ? 16 : 18, active }, { only: id })` 把这条 list 的每个注册项画进行里的 `span.panelGlyph`（aria-hidden，16/18 px），行标题来自 layout 面板元数据。0.3.73 及更早把 `McpPanel` 同时注册进这条 list，于是面板 DOM 被塞进 16 px 图标槽，侧栏行被撑成一堆面板内容（行高实测 258×541，正常行 32px）。
+- `src/client/seat.ts`：`SeatOptions` 新增 `renderRow`（行图标组件），`mountInto` 按席位传组件并把宿主给的 props（`{ size, active }`）原样透传；`main` 拿 `render`，`sidebar.panellist` 只拿 `renderRow`，footer 回落仍是 `render`。没给 `renderRow` 时行槽渲染空（宁可空图标，也不把面板塞进占位）。
+ - `src/client/seat-row.ts`：抽出行图标 `McpRowIcon`（插头/服务栈图形，`currentColor` 随行字色，viewBox 16）与 `renderRow(props)` 契约；`index.ts` 改为 import 并传给 `installSeat`，`seat.ts` 用 `RowGlyphProps` 约束 props。
+- 断言（`tests/seat.test.ts` 3 例，回退即红）：行组件 ≠ 页组件且行槽调的是 `renderRow`；宿主 `{ size, active }` 透传到行组件；无 `renderRow` 时行槽返回 `null`（不是页组件）。
+ - 断言（`tests/seat-row.test.ts` 3 例 + `tests/seat.test.ts` 3 例，回退即红）：`renderRow` 透传 props 给 `McpRowIcon`、尺寸 16/18 与 `currentColor` 契约、行槽不挂页组件。
+- 验证：`npx tsc -p tsconfig.json`、`npx vitest run tests/seat.test.ts`（24 例全过）。
+
 ## 0.3.73-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/client/theme-attach.feature` 与本切片同 commit；正式版为同构建双发。
@@ -568,4 +579,3 @@ peer 放行版（`>=0.1.7-rc.1 <0.1.8-0 || >=0.2.0-rc.1 <0.3.0-0`），但未修
 - `/mcp-reg probe|call` 依赖宿主 await 命令 handler；严格同步宿主无回显。
 - 无 OAuth、无 SSE 旧传输、无自动探活循环、无物理删除、无客户端 UI 卡片。
 - stdio 子进程在连接器 disable 后不主动回收（重启插件回收）。
-

@@ -2,7 +2,7 @@
 # @bdd-anchor: inject
 # @bdd-anchor: name
 # @bdd-anchor: apply
-# @bdd-hash: d6cc48e06042
+# @bdd-hash: f4f14e231b9d
 
 Feature: client/index
   作为本仓维护者

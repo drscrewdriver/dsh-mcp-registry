@@ -109,6 +109,38 @@ describe('installSeat', () => {
     expect(render).toHaveBeenCalledTimes(1)
   })
 
+  // `sidebar.panellist` is the host's row-icon list: registering the page there is the
+  // 0.3.73 defect (the panel DOM got painted inside the row's 16 px glyph slot). These
+  // two cases fail if `mount` ever wires ROW_SEAT back to `render`.
+  it('gives the panellist row its own glyph, never the page component', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const render = vi.fn(() => 'page-tree')
+    const renderRow = vi.fn(() => 'row-glyph')
+    installSeat({ get: () => fake.slots }, { render, renderRow })
+    const rowEntry = fake.entriesFor(PANEL_SEAT)[0]!
+    expect(rowEntry.component).not.toBe(fake.entriesFor(MAIN)[0]!.component)
+    expect((rowEntry.component as () => unknown)()).toBe('row-glyph')
+    expect(renderRow).toHaveBeenCalledTimes(1)
+    expect(render).not.toHaveBeenCalled()
+  })
+
+  it('forwards the host icon props (size/active) to the row glyph', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    const seen: unknown[] = []
+    const renderRow = (props: unknown) => { seen.push(props); return null }
+    installSeat(undefined, { render: () => null, renderRow, slots: fake.slots })
+    const rowEntry = fake.entriesFor(PANEL_SEAT)[0]!
+    ;(rowEntry.component as (props: unknown) => unknown)({ size: 18, active: true })
+    expect(seen).toEqual([{ size: 18, active: true }])
+  })
+
+  it('leaves the panellist row empty rather than mounting the page when no glyph is given', () => {
+    const fake = createFakeSlots([MAIN, PANEL_SEAT])
+    installSeat(undefined, { render: () => 'page-tree', slots: fake.slots })
+    const rowEntry = fake.entriesFor(PANEL_SEAT)[0]!
+    expect((rowEntry.component as () => unknown)()).toBe(null)
+  })
+
   it('honours a custom id and order', () => {
     const fake = createFakeSlots([MAIN, PANEL_SEAT])
     installSeat(undefined, { id: 'custom-panel', order: 3, render: () => null, slots: fake.slots })

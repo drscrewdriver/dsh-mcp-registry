@@ -14,8 +14,17 @@
  * - the mount callback may run again whenever a seat is re-shown, so `enabled` is
  *   re-read inside it (gatedMount): turning the feature off while a seat is hidden
  *   means the seat comes back with nothing mounted.
+ *
+ * ⚠️ `sidebar.panellist` is the **row icon list**, not row content (VERIFIED@0.3.0-rc.2
+ * real host): `ui-sidebar/src/client/PanelIcon.tsx` renders each registration of this
+ * list inside the row's `span.panelGlyph` (aria-hidden, 16/18 px), and the row title
+ * comes from the layout panel metadata. Up to 0.3.73 the whole panel was registered
+ * into that list, so the host drew the panel DOM inside a 16 px glyph slot and the
+ * sidebar row was blown up with panel content. The page therefore only goes to `main`;
+ * the row gets `renderRow` (an icon component) instead.
  */
 import { NS, t } from './i18n.ts'
+import type { RowGlyphProps } from './seat-row.ts'
 import { liveService, specReader, type CtxLike } from './seat-host.ts'
 import {
   RETRY_ATTEMPTS,
@@ -64,6 +73,12 @@ export interface SeatOptions {
   order?: number
   /** Called on every mount, never at install time. */
   render: () => unknown
+  /**
+   * The sidebar row's glyph (16/18 px). `sidebar.panellist` is an icon list, so this
+   * must be an icon component — the host passes `{ size, active }` through to it.
+   * Defaults to nothing, which keeps a page-only host line clean.
+   */
+  renderRow?: (props: RowGlyphProps) => unknown
   /** Re-read on every mount so a hidden seat comes back gated. */
   enabled?: () => boolean
   /** The sidebar row's text; a function so a language switch re-renders. */
@@ -135,6 +150,10 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
   const layoutOf = (): LayoutLike | undefined => liveService(ctx, options.layout, 'layout') as LayoutLike | undefined
   const label = options.label ?? (() => t('famTitle'))
   const enabled = options.enabled ?? (() => true)
+  // The page half; `renderRow` below is the row glyph. Never the same component.
+  const render = options.render
+  // The row glyph is a different component from the page: the host hands it `{ size, active }`.
+  const renderRow = options.renderRow ?? (() => null)
   const schedule = options.schedule ?? defaultSchedule
   const cancel = options.cancel ?? defaultCancel
   const attempts = options.attempts ?? RETRY_ATTEMPTS
@@ -154,25 +173,31 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
     }
   }
 
-  const mountInto = (slots: SlotsLike | undefined, seat: string, meta: SlotMetaLike, local: Array<() => void>): void => {
+  const mountInto = (
+    slots: SlotsLike | undefined,
+    seat: string,
+    meta: SlotMetaLike,
+    local: Array<() => void>,
+    component: (props: RowGlyphProps) => unknown,
+  ): void => {
     const inject = slots?.inject
     const register = slots?.register
     if (typeof inject !== 'function' || typeof register !== 'function') return
     const off = inject.call(slots, seat, () => {
       // gatedMount: a seat re-shown after the switch was turned off mounts nothing.
       if (!enabled()) return undefined
-      return register.call(slots, meta, () => options.render())
+      return register.call(slots, meta, (props: RowGlyphProps) => component(props))
     })
     if (typeof off === 'function') local.push(off)
   }
 
   const mount = (slots: SlotsLike | undefined, next: 'page' | 'footer', local: Array<() => void>): void => {
     if (next === 'page') {
-      mountInto(slots, MAIN_SEAT, { name: MAIN_SEAT, key: id, locale: NS }, local)
-      mountInto(slots, ROW_SEAT, { name: ROW_SEAT, id, order, label, locale: NS }, local)
+      mountInto(slots, MAIN_SEAT, { name: MAIN_SEAT, key: id, locale: NS }, local, render)
+      mountInto(slots, ROW_SEAT, { name: ROW_SEAT, id, order, label, locale: NS }, local, renderRow)
       return
     }
-    mountInto(slots, FOOTER_SEAT, { name: FOOTER_SEAT, id, order, label, locale: NS }, local)
+    mountInto(slots, FOOTER_SEAT, { name: FOOTER_SEAT, id, order, label, locale: NS }, local, render)
   }
 
   /** Re-read the seat shape; returns true when there is nothing left to wait for. */
