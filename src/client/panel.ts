@@ -16,6 +16,7 @@
  */
 import { t } from './i18n.ts'
 import { CLASS } from './theme.ts'
+import { attachTheme } from './theme-attach.ts'
 import {
   ErrorState,
   LoadingState,
@@ -199,6 +200,8 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const doc = deps.doc ?? (globalThis as { document?: DocLike }).document
   const now = deps.now ?? (() => Date.now())
   const node = doc ? doc.createElement('div') : null
+  // Without this the page renders class names against an empty document.
+  const detachTheme = attachTheme(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -641,7 +644,10 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     node,
     tab: function (): PanelTab { return state.tab },
     refresh,
-    destroy: function (): void { /* no timers, no listeners: the seat drops the node */ },
+    destroy: function (): void {
+      // No timers, no listeners: the seat drops the node; release the stylesheet.
+      detachTheme()
+    },
   }
 }
 
