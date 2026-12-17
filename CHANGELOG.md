@@ -22,6 +22,15 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.80 (2026-12-17)
+
+**页头与页签：18/600 标题、sticky 页签、下划线/胶囊两变体与窄屏图标轨。**
+
+- `src/client/visual/header.ts`：`HeaderVisual`（icon20/标题18-600/副标12/动作区/关闭）、`TabBarVisual`（下划线/胶囊变体、计数 0 不渲染徽标、窄屏隐藏标签）、`tabbarClass`/`tabCountBadge`/`headerCss()`/`injectHeaderStyles`。
+- `src/client/shell.ts` / `src/client/panel.ts`：`PageShell` 接受 header/tabbar 覆盖；面板页头与页签薄接入 v2，样式按文档引用计数注入。
+- 测试：`tests/visual-header.test.ts`（8 例，回退即红）。
+- B 切片：BDD 镜像 `bdd/client/visual/header.feature` 对应 `src/client/visual/header.ts`。
+
 ## 0.3.79 (2026-12-17)
 
 **三态：空态 / 骨架 / 错误态。**

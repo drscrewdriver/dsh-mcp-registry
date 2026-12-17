@@ -5,7 +5,7 @@
 # @bdd-anchor: TabSpec
 # @bdd-anchor: PageShellProps
 # @bdd-anchor: h
-# @bdd-hash: 637428e5456b
+# @bdd-hash: 959793464b8b
 
 Feature: client/shell
   作为本仓维护者

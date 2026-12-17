@@ -54,6 +54,7 @@ import {
 } from './views/policy.ts'
 import { Settings } from './views/settings.ts'
 import { Tools, type ToolRow, type ToolStatusFilter } from './views/tools.ts'
+import { HeaderVisual, TabBarVisual, injectHeaderStyles } from './visual/header.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -202,6 +203,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const node = doc ? doc.createElement('div') : null
   // Without this the page renders class names against an empty document.
   const detachTheme = attachTheme(doc)
+  const detachHeader = injectHeaderStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -396,15 +398,24 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       children.unshift(h('div', { class: CLASS.state, 'data-state': 'notice', role: 'status' },
         h('p', { class: CLASS.stateMsg }, state.notice)))
     }
+    const tabs = tabSpecs(counts())
     return PageShell({
       title: t('panelTitle'),
       subtitle: t('panelSubtitle'),
-      tabs: tabSpecs(counts()),
+      tabs,
       active: state.tab,
       onTab: switchTab,
       onClose: deps.onClose,
       fill: true,
       narrow,
+      header: HeaderVisual({
+        title: t('panelTitle'),
+        subtitle: t('panelSubtitle'),
+        icon: '◇',
+        onClose: deps.onClose,
+        closeLabel: t('close'),
+      }),
+      tabbar: TabBarVisual({ tabs, active: state.tab, variant: 'underline', narrow, onTab: switchTab }),
       children,
     })
   }
@@ -646,6 +657,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     refresh,
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
+      detachHeader()
       detachTheme()
     },
   }

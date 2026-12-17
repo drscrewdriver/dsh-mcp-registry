@@ -37,6 +37,10 @@ export interface PageShellProps {
   active?: string
   onTab?: (id: string) => void
   actions?: readonly VNode[]
+  /** Optional prebuilt header (visual v2); defaults to the classic shell header. */
+  header?: VNode
+  /** Optional prebuilt tab strip; defaults to the classic tab buttons. */
+  tabbar?: VNode
   onClose?: () => void
   children?: readonly Child[]
   fill?: boolean
@@ -82,7 +86,7 @@ export function PageShell(props: PageShellProps): VNode {
   const tabs = props.tabs ?? []
   const active = props.active ?? tabs[0]?.id
   const closeLabel = props.closeLabel ?? t('close')
-  const header = h('header', { class: CLASS.header },
+  const header = props.header ?? h('header', { class: CLASS.header },
     props.icon ? h('span', { class: CLASS.icon, 'aria-hidden': 'true' }, props.icon) : null,
     h('div', { class: CLASS.head },
       h('h1', { class: CLASS.title, title: props.title }, props.title),
@@ -99,9 +103,11 @@ export function PageShell(props: PageShellProps): VNode {
         }, '\u2715')
       : null,
   )
-  const tabbar = tabs.length > 0
-    ? h('div', { class: CLASS.tabbar, role: 'tablist' }, ...tabs.map((tab) => tabButton(tab, active, narrow, props.onTab)))
-    : null
+  const tabbar = props.tabbar !== undefined
+    ? props.tabbar
+    : tabs.length > 0
+      ? h('div', { class: CLASS.tabbar, role: 'tablist' }, ...tabs.map((tab) => tabButton(tab, active, narrow, props.onTab)))
+      : null
   const body = h('div', {
     class: props.fill ? CLASS.scroll : CLASS.body,
     role: 'tabpanel',
