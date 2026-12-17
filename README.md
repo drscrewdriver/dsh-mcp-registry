@@ -129,3 +129,19 @@ dsh-tui 不加载插件的 client 半边（面板/卡片/设置页），也调�
 | `/mcp-reg list|probe|import|export|grant` | 既有命令：连接器注册表与授权 |
 
 命令由插件自己在宿主侧注册（`ctx.inject(['commands'], …)`）：命令服务缺席的老宿主线上不激活、不报错。
+
+## 视觉留档（真宿主截图）
+
+以下四张取自 farm 真宿主（DSH `0.3.0-rc.2`）安装 `dsh-mcp-registry@0.3.73` 后的实际渲染，不是设计稿：
+
+| 场景 | 取法 | 文件 |
+| --- | --- | --- |
+| 宽 · 亮 | 宿主默认视口（1920×1080），浅色令牌 | `docs/screenshots/panel-wide-light.png` |
+| 宽 · 暗 | 同上 + 宿主暗色令牌（`body[data-ds-dark-theme]`） | `docs/screenshots/panel-wide-dark.png` |
+| 窄 · 亮 | 面板容器收窄到 430px，触发面板自身的 `@container (max-width:640px)` 布局 | `docs/screenshots/panel-narrow-light.png` |
+| 窄 · 暗 | 同上 + 暗色令牌 | `docs/screenshots/panel-narrow-dark.png` |
+
+![宽 · 亮](./docs/screenshots/panel-wide-light.png)
+![宽 · 暗](./docs/screenshots/panel-wide-dark.png)
+![窄 · 亮](./docs/screenshots/panel-narrow-light.png)
+![窄 · 暗](./docs/screenshots/panel-narrow-dark.png)

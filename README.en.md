@@ -99,3 +99,19 @@ dsh-tui does not load the plugin's client half and cannot reach its RPC; tool ca
 | `/mcp-reg list\|probe\|import\|export\|grant` | registry and authorisation commands |
 
 Commands are registered by the plugin on the host side (`ctx.inject(['commands'], …)`): on old host lines without the command service nothing activates and nothing throws.
+
+## Screenshots (real host)
+
+Four captures taken from a farm host (DSH `0.3.0-rc.2`) with `dsh-mcp-registry@0.3.73` installed — rendered output, not mockups:
+
+| View | How it was taken | File |
+| --- | --- | --- |
+| Wide · light | host default viewport (1920×1080), light tokens | `docs/screenshots/panel-wide-light.png` |
+| Wide · dark | same frame with the host dark tokens (`body[data-ds-dark-theme]`) | `docs/screenshots/panel-wide-dark.png` |
+| Narrow · light | panel container squeezed to 430px, which engages the panel's own `@container (max-width:640px)` layout | `docs/screenshots/panel-narrow-light.png` |
+| Narrow · dark | same, with the dark tokens | `docs/screenshots/panel-narrow-dark.png` |
+
+![wide · light](./docs/screenshots/panel-wide-light.png)
+![wide · dark](./docs/screenshots/panel-wide-dark.png)
+![narrow · light](./docs/screenshots/panel-narrow-light.png)
+![narrow · dark](./docs/screenshots/panel-narrow-dark.png)
