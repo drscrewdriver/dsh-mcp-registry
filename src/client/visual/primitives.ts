@@ -6,10 +6,7 @@
  * hover/active/focus-visible/disabled states and the 120ms hover transition.
  * Colours are always host aliases (fallbacks live inside `var(...)`).
  */
-import type { StyleDocumentLike } from '../theme.ts'
 import { VISUAL, assertNoRawColor } from './tokens.ts'
-
-export const PRIMITIVES_STYLE_ID = 'mcr-v2-primitives-style'
 
 export const BUTTON_VARIANTS = ['primary', 'ghost', 'danger', 'icon'] as const
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]
@@ -206,36 +203,3 @@ export function primitivesCss(): string {
 }
 
 export const PRIMITIVES_CSS = primitivesCss()
-
-const injected = new WeakMap<object, { node: StyleNodeLike; refs: number }>()
-interface StyleNodeLike { id?: string; textContent?: string; parentNode?: { removeChild?(node: StyleNodeLike): unknown } }
-
-/** Inject the primitive stylesheet once per document; disposers are idempotent and ref-counted. */
-export function injectPrimitivesStyles(doc?: StyleDocumentLike): () => void {
-  const host = doc ?? (globalThis as { document?: StyleDocumentLike }).document
-  if (!host || typeof host.createElement !== 'function' || !host.head) return () => {}
-  const key = host as unknown as object
-  let live = injected.get(key)
-  if (!live) {
-    const node = host.createElement('style') as StyleNodeLike
-    node.id = PRIMITIVES_STYLE_ID
-    node.textContent = primitivesCss()
-    host.head.appendChild(node)
-    live = { node, refs: 0 }
-    injected.set(key, live)
-  }
-  const record = live
-  record.refs += 1
-  let released = false
-  return () => {
-    if (released) return
-    released = true
-    record.refs -= 1
-    if (record.refs > 0) return
-    injected.delete(key)
-    try {
-      const parent = record.node.parentNode
-      if (parent && typeof parent.removeChild === 'function') parent.removeChild(record.node)
-    } catch { /* document gone */ }
-  }
-}

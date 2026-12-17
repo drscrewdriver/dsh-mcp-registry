@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.92",
-  "totalSlices": 63,
+  "to": "0.3.93",
+  "totalSlices": 64,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -780,6 +780,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 64,
+      "src": "src/client/visual/primitive-inject.ts",
+      "mirror": "bdd/client/visual/primitive-inject.feature",
+      "version": "0.3.93",
+      "rcVersion": "0.3.93-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],

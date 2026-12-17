@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   BADGE, BADGE_TONE_TOKENS, BADGE_TONES, BUTTON, BUTTON_VARIANTS, CHIP, DIVIDER, KBD,
-  LEADING, PRIMITIVE_ROOTS, PRIMITIVES_CSS, PRIMITIVES_STYLE_ID, SKELETON, SPINNER,
-  badgeClass, buttonClass, injectPrimitivesStyles, primitivesCss, skeletonClass,
+  LEADING, PRIMITIVE_ROOTS, PRIMITIVES_CSS, SKELETON, SPINNER,
+  badgeClass, buttonClass, primitivesCss, skeletonClass,
 } from '../src/client/visual/primitives.ts'
+import { PRIMITIVES_STYLE_ID, injectPrimitivesStyles } from '../src/client/visual/primitive-inject.ts'
 import { VISUAL, assertNoRawColor } from '../src/client/visual/tokens.ts'
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

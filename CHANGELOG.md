@@ -1,3 +1,11 @@
+## 0.3.93 (2026-12-17)
+
+**按钮样式修复：市场卡片操作按钮恢复共享原语样式（装载时注入、销毁时释放）。**
+
+- `src/client/visual/primitive-inject.ts`：`PRIMITIVES_STYLE_ID`、`injectPrimitivesStyles`（按文档 WeakMap 去重、引用计数、幂等释放）；面板装载时注入 `primitivesCss()`，销毁时释放。
+- 修复连接器市场卡片按钮缺少 `mcr_v2_btn*` 规则而呈浏览器默认样式的问题；断言见 `tests/visual-primitives.test.ts` 与 `tests/panel.test.ts`。
+- B 切片：BDD 镜像 `bdd/client/visual/primitive-inject.feature` 对应 `src/client/visual/primitive-inject.ts`。
+
 ## 0.3.92-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/client/views/market.feature` 与本切片同 commit；正式版为同构建双发。

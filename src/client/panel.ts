@@ -33,7 +33,7 @@ import { Connectors, rowLabel, toolNames, type ConnectorRow, type SortKey, type 
 import { MarketDetail, MarketView, type MarketLabels, type MarketSegment } from './views/market.ts'
 import { categoryCounts, entryToConnector, isConnectable, type CatalogEntry } from '../market/catalog.ts'
 import { injectMarketStyles } from './visual/skin-market.ts'
-import { injectPrimitivesStyles } from './visual/primitives.ts'
+import { injectPrimitivesStyles } from './visual/primitive-inject.ts'
 import {
   Diagnostics,
   countPhases,
