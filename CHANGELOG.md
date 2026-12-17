@@ -26,6 +26,15 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.81 (2026-12-17)
+
+**详情抽屉：右侧 420px 覆盖层、背景遮罩、180ms 进场与焦点归还。**
+
+- `src/client/visual/drawer.ts`：`DrawerVisual`（aria-modal 对话框、遮罩/Esc 关闭、关闭按钮）、`drawerDuration`（motion.enter / reduce 0ms）、`restoreFocus` 焦点还原、`drawerCss()` 与 `injectDrawerStyles`。
+- `src/client/panel.ts`：连接器详情展开改为抽屉呈现（原内联详情保留在视图层测试面）；打开记录焦点、Esc/遮罩关闭并还原焦点。
+- 测试：`tests/visual-drawer.test.ts`（6 例，回退即红）。
+- B 切片：BDD 镜像 `bdd/client/visual/drawer.feature` 对应 `src/client/visual/drawer.ts`。
+
 ## 0.3.80 (2026-12-17)
 
 **页头与页签：18/600 标题、sticky 页签、下划线/胶囊两变体与窄屏图标轨。**

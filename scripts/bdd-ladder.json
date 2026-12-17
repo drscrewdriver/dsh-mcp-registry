@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.80",
-  "totalSlices": 51,
+  "to": "0.3.81",
+  "totalSlices": 52,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -636,6 +636,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 52,
+      "src": "src/client/visual/drawer.ts",
+      "mirror": "bdd/client/visual/drawer.feature",
+      "version": "0.3.81",
+      "rcVersion": "0.3.81-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],

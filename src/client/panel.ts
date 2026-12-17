@@ -29,7 +29,7 @@ import {
   type VNode,
 } from './shell.ts'
 import type { Row, StatusSnapshot } from './store.ts'
-import { Connectors, type ConnectorRow, type SortKey, type StatusFilter } from './views/connectors.ts'
+import { Connectors, rowLabel, toolNames, type ConnectorRow, type SortKey, type StatusFilter } from './views/connectors.ts'
 import {
   Diagnostics,
   countPhases,
@@ -55,6 +55,7 @@ import {
 import { Settings } from './views/settings.ts'
 import { Tools, type ToolRow, type ToolStatusFilter } from './views/tools.ts'
 import { HeaderVisual, TabBarVisual, injectHeaderStyles } from './visual/header.ts'
+import { DrawerVisual, injectDrawerStyles, restoreFocus } from './visual/drawer.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -204,8 +205,28 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   // Without this the page renders class names against an empty document.
   const detachTheme = attachTheme(doc)
   const detachHeader = injectHeaderStyles(doc)
+  const detachDrawer = injectDrawerStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
+
+  const docEvents = doc as unknown as {
+    activeElement?: { focus?: () => void } | null
+    addEventListener?: (type: string, fn: (event?: { key?: string }) => void) => void
+    removeEventListener?: (type: string, fn: (event?: { key?: string }) => void) => void
+  } | undefined
+  let lastFocus: { focus?: () => void } | null = null
+
+  function closeConnectorDrawer(): void {
+    if (state.expanded.length === 0) return
+    restoreFocus(lastFocus)
+    lastFocus = null
+    set({ expanded: [] })
+  }
+
+  const onKeyDown = function (event?: { key?: string }): void {
+    if (event?.key === 'Escape' && state.expanded.length > 0) closeConnectorDrawer()
+  }
+  docEvents?.addEventListener?.('keydown', onKeyDown)
 
   function set(patch: Partial<PanelState>): void {
     Object.assign(state, patch)
@@ -244,7 +265,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   }
 
   function connectorsBody(): VNode {
-    return Connectors({
+    const view = Connectors({
       snapshot: state.connectors,
       query: state.query,
       status: state.filter,
@@ -263,13 +284,35 @@ export function createPanel(deps: PanelDeps): PanelHandle {
         set({ pendingRemove: null })
         if (armed) void act('remove', { id })
       },
-      expanded: state.expanded,
+      expanded: [],
       onToggleExpand: function (id: string): void {
-        const open = state.expanded.includes(id)
-        set({ expanded: open ? state.expanded.filter((x) => x !== id) : [...state.expanded, id] })
+        if (state.expanded.includes(id)) {
+          closeConnectorDrawer()
+          return
+        }
+        lastFocus = docEvents?.activeElement ?? null
+        set({ expanded: [id] })
       },
       probing: state.probing,
     })
+    const drawerId = state.expanded[0]
+    const row = drawerId !== undefined
+      ? state.connectors.rows.find((candidate) => candidate.id === drawerId) as unknown as ConnectorRow | undefined
+      : undefined
+    if (row === undefined) return view
+    const tools = toolNames(row)
+    const detail: VNode[] = [
+      h('p', { class: CLASS.stateHint }, t('toolsGrants')),
+      tools.length === 0
+        ? h('p', { class: CLASS.stateHint, 'data-cell': 'no-tools' }, t('grantsNone'))
+        : h('div', { class: CLASS.list }, ...tools.map((name) => h('span', { class: CLASS.chip, 'data-tool': name }, name))),
+    ]
+    return h('div', { class: 'mcr_connectors_view' }, view, DrawerVisual({
+      title: rowLabel(row),
+      onClose: closeConnectorDrawer,
+      closeLabel: t('close'),
+      children: detail,
+    }))
   }
 
   function toolsBody(): VNode {
@@ -657,6 +700,8 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     refresh,
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
+      docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachDrawer()
       detachHeader()
       detachTheme()
     },
