@@ -1,3 +1,7 @@
+## 0.3.74-rc.1 (2026-12-17)
+
+- 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 0.3.74 (2026-12-17)
 
 **侧栏那一行不再被整块面板撑爆：`sidebar.panellist` 是行图标槽，面板只进 `main`。**
