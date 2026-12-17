@@ -11,6 +11,7 @@ DSH 插件：**MCP 连接器受治理注册表**。借鉴 [dsh-mcp-connector](ht
 ## 它做什么
 
 - **注册表**：登记 stdio / streamable-http MCP 连接器，持久化在 `~/.dsh/mcp-registry/registry.json`（原子写 + 写后回读 + 滚动快照 ≤20）。
+- **连接器市场**：连接器页签分「市场 | 已连接」；内置 6 条可离线使用的 MCP 预设（Filesystem / Memory / Sequential Thinking / Playwright 走 npx，Context7 / DeepWiki 走 streamable-http），支持搜索、分类胶囊、推荐区、分组卡片与详情抽屉；可选 volatile `catalogUrl` 远程目录（4s 超时、512KB 上限、ETag 缓存，失败回退内置并带可重试错误）。连接经现有 `add` → `probe` 落地；已连接条目按钮变「配置」。
 - **四级 fail-closed 授权**：全局开关 → 连接器 `permissionMode`（缺省 review-all）→ 工具级 grant → 服务器活声明证据（仅内存，重启即失效）。`destructiveHint` 是硬否决：已知危险压过任何授权。
 - **诚实桥接**：agent 用 `mcp_bridge_call` 调 MCP 工具；review 判定返回结构化 `needs_review`（含 grant 指引），**不执行、不伪装**。
 - **fail-loud 导入**：`mcpServers` JSON 里 `args` 是字符串、`command` 带空格无 args、`__proto__` 键 → 一律带 id 报错拒绝（openhanako 静默丢 args bug 的反向验收）；导入落地默认 disabled + 待人工确认。
@@ -64,7 +65,7 @@ agent 侧：`mcp_registry_status` → `mcp_bridge_list_tools` → `mcp_bridge_ca
 │ ◇ 总览  ⇄ 连接器  ⌕ 工具  ⚖ 策略  ⚕ 诊断  ⚙ 设置 │
 ├─────────────────────────────────────────────┤
 │ 总览    计数 + 最近失败（阶段/稳定码）             │
-│ 连接器  搜索/筛选/排序/行内探活/展开工具/两次点击删除 │
+│ 连接器  市场|已连接 分段 / 搜索 / 分类胶囊 / 推荐 / 分组卡片 / 抽屉 │
 │ 工具    跨连接缓存检索（只读缓存，未知裁决按待审）    │
 │ 策略    工具 > 服务器 > 连接 > 默认 四层裁决 + 预览提交 │
 │ 诊断    阶段（探活/握手/ready）+ 稳定码 + 建议 + 最近成功 │
@@ -81,11 +82,11 @@ agent 侧：`mcp_registry_status` → `mcp_bridge_list_tools` → `mcp_bridge_ca
 
 ```
 npm run typecheck   # strict TS，0 错误
-npm run test        # vitest，146 用例
+npm run test        # vitest，578 用例（含市场目录/远程缓存/皮肤/视图/接线与 BDD、Changelog 校验）
 npm run build       # tsdown → lib/index.js（dsh-tools external）
 ```
 
-- 目标宿主：DSH 0.2.0 线与 0.2.1-rc.1/rc.2/rc.3（`latest` = 0.3.7）；DSH 0.1.7 线用 `dsh-mcp-registry@dsh-0.1.7`（= 0.3.3）。
+- 目标宿主：DSH 0.2.0 线与 0.2.1-rc.1/rc.2/rc.3（`latest` = 0.3.92）；DSH 0.1.7 线用 `dsh-mcp-registry@dsh-0.1.7`（= 0.3.3）。
   **0.1.6 及以下不再支持也不再测**（作者决定，2026-10-13）：`engines.dsh`（顶层与 `dsh.engines.dsh` 两处）
   声明为有界区间 `>=0.1.7-rc.1 <0.3.0-0`（下限 = 0.1.7-rc.1，上限不含 0.3 线；0.1.6 及以下被拒），
   `peerDependencies` 仍逐 rc 枚举（npm 解析不默认带 `includePrerelease`），两者形状不同是故意的；
@@ -96,7 +97,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 
 ## 版本 ↔ DSH 宿主线
 
-版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.70**（`rc` = 0.3.70-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.70` 是本轮逐切片发布的面板线，逐条记录见 [CHANGELOG](./CHANGELOG.md)：
+版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.92**（`rc` = 0.3.92-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.92` 是逐切片发布的面板与市场线（0.3.89–0.3.92 为连接器市场四片），逐条记录见 [CHANGELOG](./CHANGELOG.md)：
 
 | npm 版本 | dist-tag | 目标 DSH 宿主 | 状态 |
 |---|---|---|---|
@@ -109,7 +110,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 | 0.3.4 / 0.3.5 | `dsh-0.2.0`（= `latest`） | 同上 | 0.2.0 线（MCP 注册表面与连接器管理修复） |
 | **0.3.6** | `dsh-0.2.0`（= `latest`） | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1`（TRIM5 精确枚举） | 0.2.1-rc.1 适配线（五写点同串收窄） |
 | 0.3.7 | `dsh-0.2.1-rc.2` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2`（TRIM6 精确枚举） | 0.2.1-rc.2 线 |
-| **0.3.8 – 0.3.70** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配 |
+| **0.3.8 – 0.3.92** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配，0.3.89–0.3.92 落地连接器市场（目录/远程缓存/皮肤/视图与接线） |
 
 ## 设计边界（与 dsh-mcp-connector 同一条线）
 

@@ -11,6 +11,7 @@ Languages: [中文](./README.md) · [Português](./README.pt.md) · [English](./
 ## What it does
 
 - **Registry**: registers stdio / streamable-http MCP connectors, persisted in `~/.dsh/mcp-registry/registry.json` (atomic write + read-back + rolling snapshots, at most 20).
+- **Connector market**: the Connectors tab is split into Market | Connected. Six bundled, offline-ready MCP presets ship with the plugin (Filesystem, Memory, Sequential Thinking and Playwright over npx; Context7 and DeepWiki over streamable-http), with search, category pills, a featured area, grouped cards and a detail drawer. An optional volatile `catalogUrl` adds a remote catalog (4s timeout, 512KB read cap, ETag cache, fallback to bundled entries with a retryable error). Connecting uses the existing `add` → `probe` path; an already-connected entry turns its action into Configure.
 - **Four-level fail-closed authorisation**: global switch → connector `permissionMode` (default `review-all`) → per-tool grant → live server evidence (memory only, lost on restart). `destructiveHint` is a hard veto: a known-dangerous tool overrides every grant.
 - **Honest bridging**: agents call MCP tools through `mcp_bridge_call`; a `review` verdict returns a structured `needs_review` (with grant guidance) and **never executes or pretends**.
 - **Fail-loud import**: `args` given as a string, a `command` containing spaces without `args`, or a `__proto__` key in `mcpServers` JSON is rejected with the offending id — the reverse acceptance test for openhanako's silent-drop bug. Imported connectors start disabled and unconfirmed.
@@ -48,7 +49,7 @@ The volatile setting **`plainHttpAllowlist`** (default `[]`, i.e. the old behavi
 
 ## Sidebar panel (six tabs)
 
-After installation the sidebar shows an “MCP registry” row that opens a full page (`0.3.65` and later): overview counts plus recent failures (phase / stable code); connectors with search, filter, sort, inline probe, tool expansion and two-click delete; the cross-connector cached tool search (read-only cache, unknown verdicts stay under review); the four-layer policy editor (tool > server > connection > default) with preview then commit; diagnostics with phase (probe / handshake / ready), stable codes, suggestions and last success; and a settings card kept in step with the host `configForms`.
+After installation the sidebar shows an “MCP registry” row that opens a full page (`0.3.65` and later): overview counts plus recent failures (phase / stable code); a Connectors tab with Market | Connected segments — the market offers search, category pills, featured and grouped cards, a detail drawer with bearer-token input, and add→probe connect/configure actions, while Connected keeps inline probe, tool expansion and two-click delete; the cross-connector cached tool search (read-only cache, unknown verdicts stay under review); the four-layer policy editor (tool > server > connection > default) with preview then commit; diagnostics with phase (probe / handshake / ready), stable codes, suggestions and last success; and a settings card kept in step with the host `configForms`.
 
 - Tab counts are the live snapshot (connectors / tools / failures); with no data the page says “nothing yet” instead of inventing badges.
 - A failed refresh keeps the last good rows and marks them stale; a damaged registry file keeps the reason (fail-closed) so an empty table never impersonates “no connectors”.
@@ -70,7 +71,7 @@ npm run build       # tsdown → lib/index.js (dsh-tools external)
 
 ## Version ↔ DSH host line
 
-Version numbers advance with the host release line. **`latest` = `0.3.70`** (`rc` = `0.3.70-rc.1`); the table below stops at `0.3.7` on purpose — `0.3.8`…`0.3.70` are the per-slice panel releases recorded in [CHANGELOG](./CHANGELOG.md).
+Version numbers advance with the host release line. **`latest` = `0.3.92`** (`rc` = `0.3.92-rc.1`); the table below stops at `0.3.7` on purpose — `0.3.8`…`0.3.92` are the per-slice panel and market releases recorded in [CHANGELOG](./CHANGELOG.md) (`0.3.89`–`0.3.92` are the connector-market slices).
 
 | npm version | dist-tag | target DSH host | state |
 |---|---|---|---|
@@ -79,7 +80,7 @@ Version numbers advance with the host release line. **`latest` = `0.3.70`** (`rc
 | 0.2.0 – 0.2.2 | — | `>=0.2.0-0` | superseded by 0.3.x |
 | 0.3.3 | `dsh-0.1.7` | `>=0.1.7-rc.1 <0.1.8-0 \|\| >=0.2.0-rc.1 <0.3.0-0` | 0.1.7 line pinned |
 | 0.3.4 – 0.3.7 | `dsh-0.2.0`, `dsh-0.2.1-rc.2`, `latest` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2` | 0.2.1-rc.2 line |
-| **0.3.8 – 0.3.70** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **current line**: one source file = one BDD mirror = one version, panel assembled from `shell`/`views/*` slices |
+| **0.3.8 – 0.3.92** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **current line**: one source file = one BDD mirror = one version, panel assembled from `shell`/`views/*` slices; `0.3.89`–`0.3.92` add the connector market (catalog, remote cache, skin, view and wiring) |
 
 ## Design boundary (same line as dsh-mcp-connector)
 
