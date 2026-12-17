@@ -1,3 +1,7 @@
+## 0.3.72-rc.1 (2026-12-17)
+
+- 预发布：BDD 镜像 `bdd/client/seat-host.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 0.3.72 (2026-12-17)
 
 **席位判定适配真宿主：specDynamic / spec 双形 + 服务晚到。**
