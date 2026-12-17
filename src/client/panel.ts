@@ -58,6 +58,7 @@ import { HeaderVisual, TabBarVisual, injectHeaderStyles } from './visual/header.
 import { DrawerVisual, injectDrawerStyles, restoreFocus } from './visual/drawer.ts'
 import { applyProbeOutcome, injectSkinConnectorsStyles, skinConnectors } from './visual/skin-connectors.ts'
 import { injectSkinOverviewStyles, skinOverview } from './visual/skin-overview.ts'
+import { injectSkinToolsStyles, skinTools } from './visual/skin-tools.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -210,6 +211,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachDrawer = injectDrawerStyles(doc)
   const detachSkin = injectSkinConnectorsStyles(doc)
   const detachOverviewSkin = injectSkinOverviewStyles(doc)
+  const detachToolsSkin = injectSkinToolsStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -322,7 +324,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   }
 
   function toolsBody(): VNode {
-    return Tools({
+    const view = Tools({
       snapshot: state.tools,
       query: state.toolQuery,
       connector: state.toolConnector,
@@ -346,6 +348,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       },
       onExpand: function (id: string | null): void { set({ toolExpanded: id }) },
     })
+    return skinTools(view, state.tools.rows as ToolRow[])
   }
 
   function policyBody(): VNode {
@@ -716,6 +719,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
       docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachToolsSkin()
       detachOverviewSkin()
       detachSkin()
       detachDrawer()

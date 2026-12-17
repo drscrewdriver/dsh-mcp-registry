@@ -38,6 +38,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.84 (2026-12-17)
+
+**工具检索皮：结果卡化 + 参数树三层层级（含循环保护与缺字段 —）。**
+
+- `src/client/visual/skin-tools.ts`：`paramTree`（最多 3 层嵌套、required 标记、循环引用停止、缺失字段输出 `—`）、`renderParamTree`、`skinTools` 卡片皮肤与 `toolsSkinCss()`/`injectSkinToolsStyles`。
+- `src/client/panel.ts`：工具页接入卡片皮肤并注入样式表。
+- 测试：`tests/visual-skin-tools.test.ts`（7 例，回退即红）。
+- 截图 2 张并入 Phase 2 验收收口（见 task_5_3）。
+- B 切片：BDD 镜像 `bdd/client/visual/skin-tools.feature` 对应 `src/client/visual/skin-tools.ts`。
+
 ## 0.3.83 (2026-12-17)
 
 **总览皮：KPI 卡（连接/工具/异常）+ 严重度排序异常列表。**

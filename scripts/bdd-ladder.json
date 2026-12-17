@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.83",
-  "totalSlices": 54,
+  "to": "0.3.84",
+  "totalSlices": 55,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -672,6 +672,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 55,
+      "src": "src/client/visual/skin-tools.ts",
+      "mirror": "bdd/client/visual/skin-tools.feature",
+      "version": "0.3.84",
+      "rcVersion": "0.3.84-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],
