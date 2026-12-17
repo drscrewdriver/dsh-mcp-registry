@@ -1,3 +1,7 @@
+## 0.3.91-rc.1 (2026-12-17)
+
+- 预发布：BDD 镜像 `bdd/client/visual/skin-market.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 0.3.90-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/market/catalog-remote.feature` 与本切片同 commit；正式版为同构建双发。
