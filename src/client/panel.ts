@@ -56,6 +56,7 @@ import { Settings } from './views/settings.ts'
 import { Tools, type ToolRow, type ToolStatusFilter } from './views/tools.ts'
 import { HeaderVisual, TabBarVisual, injectHeaderStyles } from './visual/header.ts'
 import { DrawerVisual, injectDrawerStyles, restoreFocus } from './visual/drawer.ts'
+import { applyProbeOutcome, injectSkinConnectorsStyles, skinConnectors } from './visual/skin-connectors.ts'
 
 export type PanelTab = 'overview' | 'connectors' | 'tools' | 'policy' | 'diagnostics' | 'settings'
 export const PANEL_TABS: readonly PanelTab[] = ['overview', 'connectors', 'tools', 'policy', 'diagnostics', 'settings']
@@ -206,6 +207,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   const detachTheme = attachTheme(doc)
   const detachHeader = injectHeaderStyles(doc)
   const detachDrawer = injectDrawerStyles(doc)
+  const detachSkin = injectSkinConnectorsStyles(doc)
   const state = initialState()
   const sync: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
@@ -295,11 +297,12 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       },
       probing: state.probing,
     })
+    const skinned = skinConnectors(view, state.connectors.rows as ConnectorRow[], state.connectors)
     const drawerId = state.expanded[0]
     const row = drawerId !== undefined
       ? state.connectors.rows.find((candidate) => candidate.id === drawerId) as unknown as ConnectorRow | undefined
       : undefined
-    if (row === undefined) return view
+    if (row === undefined) return skinned
     const tools = toolNames(row)
     const detail: VNode[] = [
       h('p', { class: CLASS.stateHint }, t('toolsGrants')),
@@ -307,7 +310,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
         ? h('p', { class: CLASS.stateHint, 'data-cell': 'no-tools' }, t('grantsNone'))
         : h('div', { class: CLASS.list }, ...tools.map((name) => h('span', { class: CLASS.chip, 'data-tool': name }, name))),
     ]
-    return h('div', { class: 'mcr_connectors_view' }, view, DrawerVisual({
+    return h('div', { class: 'mcr_connectors_view' }, skinned, DrawerVisual({
       title: rowLabel(row),
       onClose: closeConnectorDrawer,
       closeLabel: t('close'),
@@ -561,13 +564,22 @@ export function createPanel(deps: PanelDeps): PanelHandle {
   async function probe(id: string): Promise<void> {
     if (state.probing.includes(id)) return
     set({ probing: [...state.probing, id] })
+    let outcome: { ok?: unknown; code?: unknown; message?: unknown; latencyMs?: unknown } | null = null
     try {
       const value = await deps.api('probe', { id })
       if (value && value.detail && typeof value.detail === 'object') {
         state.details[id] = value.detail as ProbeDetailLike
       }
+      if (value && value.outcome && typeof value.outcome === 'object') {
+        outcome = value.outcome as { ok?: unknown; code?: unknown; message?: unknown; latencyMs?: unknown }
+      }
     } catch (error) {
       message(messageOf(error))
+    }
+    if (outcome !== null) {
+      state.connectors = applyProbeOutcome(state.connectors, id, outcome) as unknown as typeof state.connectors
+      set({ probing: state.probing.filter((entry) => entry !== id) })
+      return
     }
     set({ probing: state.probing.filter((entry) => entry !== id) })
     await refresh()
@@ -701,6 +713,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
     destroy: function (): void {
       // No timers, no listeners: the seat drops the node; release the stylesheet.
       docEvents?.removeEventListener?.('keydown', onKeyDown)
+      detachSkin()
       detachDrawer()
       detachHeader()
       detachTheme()

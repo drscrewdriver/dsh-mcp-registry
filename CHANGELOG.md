@@ -30,6 +30,16 @@
 
 - 预发布：BDD 镜像 `bdd/client/seat-row.feature` 与本切片同 commit；正式版为同构建双发。
 
+## 0.3.82 (2026-12-17)
+
+**连接市场卡化（重点面）：状态点、工具数徽标、探活动作与局部更新。**
+
+- `src/client/visual/skin-connectors.ts`：卡片网格皮肤、状态点（ok/pending/failed）、工具数徽标、探活动作类、失败只染单卡、四态分支 `connectorViewState`、局部更新的 `applyProbeOutcome`。
+- `src/client/panel.ts`：连接器列表套用卡片皮肤；probe 结果改为单行局部 patch（不再整表 status refresh）。
+- 测试：`tests/visual-skin-connectors.test.ts`（6 例，回退即红）。
+- 真机截图 6 张留档并入 Phase 2 验收收口（见 task_5_3）。
+- B 切片：BDD 镜像 `bdd/client/visual/skin-connectors.feature` 对应 `src/client/visual/skin-connectors.ts`。
+
 ## 0.3.81 (2026-12-17)
 
 **详情抽屉：右侧 420px 覆盖层、背景遮罩、180ms 进场与焦点归还。**
