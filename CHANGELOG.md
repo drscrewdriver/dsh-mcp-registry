@@ -1,3 +1,12 @@
+## 0.3.72 (2026-12-17)
+
+**席位判定适配真宿主：specDynamic / spec 双形 + 服务晚到。**
+
+- `src/client/seat-host.ts`：把两条宿主差异收在一处。槽位服务在 0.3.0-rc.2 上暴露的是 `spec(name)`，没有 `specDynamic`——旧码因此每次都判成 `none`（真宿主实测：apply 已执行、tries=34、kinds 全 none）。另外 `slots`/`layout` 服务可能在 apply() 之后才发布，所以改成每次重试都重新读 ctx。
+- `src/client/seat.ts`：`seatKindOf` 走 `specReader`，register 走每次解析的 slots；`open()` 用当下的 layout，而不是安装时快照。
+- 真宿主证据（farm web 0.3.0-rc.2, :3103）：修复后侧栏出现「MCP 注册表」行，页面渲染 `.mcr_root`/`.mcr_tabbar` 与 6 个页签（总览/连接器/工具/策略/诊断/设置），空态文案来自 i18n；修复前 `.mcr_` 节点 0 个。
+- 测试：`npx vitest run tests/seat.test.ts tests/seat-host.test.ts`（21 + 6 例：spec-only 服务、服务晚到、layout 在 open 时解析）。
+- 预发布：BDD 镜像 `bdd/client/seat-host.feature` 与本切片同 commit；正式版为同构建双发。
 ## 0.3.71-rc.1 (2026-12-16)
 
 - 预发布：BDD 镜像 `bdd/client/seat-retry.feature` 与本切片同 commit；正式版为同构建双发。

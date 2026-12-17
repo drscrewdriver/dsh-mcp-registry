@@ -16,6 +16,7 @@
  *   means the seat comes back with nothing mounted.
  */
 import { NS, t } from './i18n.ts'
+import { liveService, specReader, type CtxLike } from './seat-host.ts'
 import {
   RETRY_ATTEMPTS,
   RETRY_MS,
@@ -46,6 +47,7 @@ export interface SlotMetaLike {
 /** The slice of the host slot service this module rides. */
 export interface SlotsLike {
   specDynamic?(name: string): unknown
+  spec?(name: string): unknown
   inject?(name: string, mount: () => unknown, label?: string): (() => void) | undefined
   register?(meta: SlotMetaLike, component: unknown): (() => void) | undefined
 }
@@ -55,10 +57,6 @@ export interface LayoutLike {
   selectPanel?(id: string | null): void
 }
 
-/** The host context surface: only `get(name)` is read, and only softly. */
-export interface CtxLike {
-  get?(name: string): unknown
-}
 
 
 export interface SeatOptions {
@@ -96,11 +94,13 @@ export interface SeatHandle {
 
 /** Which of the three shapes this host line offers. */
 export function seatKindOf(slots: SlotsLike | undefined): SeatKind {
-  if (!slots || typeof slots.specDynamic !== 'function') return 'none'
-  const hasMain = slots.specDynamic(MAIN_SEAT) !== undefined
-  const hasRow = slots.specDynamic(ROW_SEAT) !== undefined
+  // `specDynamic` on older lines, `spec` on 0.3.0-rc.2 — both mean the same thing.
+  const spec = specReader(slots)
+  if (!spec) return 'none'
+  const hasMain = spec(MAIN_SEAT) !== undefined
+  const hasRow = spec(ROW_SEAT) !== undefined
   if (hasMain && hasRow) return 'page'
-  if (slots.specDynamic(FOOTER_SEAT) !== undefined) return 'footer'
+  if (spec(FOOTER_SEAT) !== undefined) return 'footer'
   return 'none'
 }
 
@@ -130,8 +130,9 @@ export function selectPanel(layout: LayoutLike | undefined, id: string | null): 
 export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): SeatHandle {
   const id = options.id ?? DEFAULT_SEAT_ID
   const order = options.order ?? DEFAULT_ORDER
-  const slots = options.slots ?? (ctx?.get?.('slots') as SlotsLike | undefined)
-  const layout = options.layout ?? (ctx?.get?.('layout') as LayoutLike | undefined)
+  // Resolved per attempt: both services may be published after apply() runs.
+  const slotsOf = (): SlotsLike | undefined => liveService(ctx, options.slots, 'slots') as SlotsLike | undefined
+  const layoutOf = (): LayoutLike | undefined => liveService(ctx, options.layout, 'layout') as LayoutLike | undefined
   const label = options.label ?? (() => t('famTitle'))
   const enabled = options.enabled ?? (() => true)
   const schedule = options.schedule ?? defaultSchedule
@@ -153,7 +154,7 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
     }
   }
 
-  const mountInto = (seat: string, meta: SlotMetaLike, local: Array<() => void>): void => {
+  const mountInto = (slots: SlotsLike | undefined, seat: string, meta: SlotMetaLike, local: Array<() => void>): void => {
     const inject = slots?.inject
     const register = slots?.register
     if (typeof inject !== 'function' || typeof register !== 'function') return
@@ -165,17 +166,18 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
     if (typeof off === 'function') local.push(off)
   }
 
-  const mount = (next: 'page' | 'footer', local: Array<() => void>): void => {
+  const mount = (slots: SlotsLike | undefined, next: 'page' | 'footer', local: Array<() => void>): void => {
     if (next === 'page') {
-      mountInto(MAIN_SEAT, { name: MAIN_SEAT, key: id, locale: NS }, local)
-      mountInto(ROW_SEAT, { name: ROW_SEAT, id, order, label, locale: NS }, local)
+      mountInto(slots, MAIN_SEAT, { name: MAIN_SEAT, key: id, locale: NS }, local)
+      mountInto(slots, ROW_SEAT, { name: ROW_SEAT, id, order, label, locale: NS }, local)
       return
     }
-    mountInto(FOOTER_SEAT, { name: FOOTER_SEAT, id, order, label, locale: NS }, local)
+    mountInto(slots, FOOTER_SEAT, { name: FOOTER_SEAT, id, order, label, locale: NS }, local)
   }
 
   /** Re-read the seat shape; returns true when there is nothing left to wait for. */
   const applyShape = (): boolean => {
+    const slots = slotsOf()
     const next = seatKindOf(slots)
     if (next !== kind) {
       // A provisional footer seat gives way to the page once the panellist lands.
@@ -183,7 +185,7 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
       kind = next
       if (next === 'page' || next === 'footer') {
         const local: Array<() => void> = []
-        mount(next, local)
+        mount(slots, next, local)
         teardown = () => {
           while (local.length > 0) {
             const off = local.pop()
@@ -208,10 +210,10 @@ export function installSeat(ctx: CtxLike | undefined, options: SeatOptions): Sea
     },
     open(): boolean {
       if (kind !== 'page') return false
-      return selectPanel(layout, id)
+      return selectPanel(layoutOf(), id)
     },
     close(): void {
-      selectPanel(layout, null)
+      selectPanel(layoutOf(), null)
     },
     dispose(): void {
       retry.stop()

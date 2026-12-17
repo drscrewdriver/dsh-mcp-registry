@@ -294,3 +294,77 @@ describe('installSeat self-heal (seats declared after apply)', () => {
   })
 })
 
+describe('installSeat on the 0.3.0-rc.2 host shape', () => {
+  /** A slot service like the real one: spec(), no specDynamic. */
+  function specOnly(seats: string[]) {
+    const entries: Array<{ seat: string; meta: { id?: string; key?: string } }> = []
+    return {
+      entries,
+      slots: {
+        spec: (name: string) => (seats.includes(name) ? { name } : undefined),
+        inject: (name: string, mount: () => unknown) => {
+          if (!seats.includes(name)) return () => {}
+          const result = mount()
+          return typeof result === 'function' ? (result as () => void) : () => {}
+        },
+        register: (meta: { name: string; id?: string; key?: string }) => {
+          const entry = { seat: meta.name, meta }
+          entries.push(entry)
+          return () => {
+            const at = entries.indexOf(entry)
+            if (at >= 0) entries.splice(at, 1)
+          }
+        },
+      },
+    }
+  }
+
+  it('registers the page through spec() instead of reporting none', () => {
+    const fake = specOnly([MAIN, PANEL_SEAT])
+    const handle = installSeat(undefined, { render: () => null, slots: fake.slots })
+    expect(handle.kind).toBe('page')
+    expect(fake.entries).toHaveLength(2)
+    expect(fake.entries[0]!.meta.key).toBe(DEFAULT_SEAT_ID)
+    expect(fake.entries[1]!.meta.id).toBe(DEFAULT_SEAT_ID)
+    handle.dispose()
+    expect(fake.entries).toHaveLength(0)
+  })
+
+  it('picks up a slot service that is published only after apply()', () => {
+    const fake = specOnly([MAIN, PANEL_SEAT])
+    const box: { current?: unknown } = {}
+    const ctx = { get: (name: string) => (name === 'slots' ? box.current : undefined) }
+    const queued: Array<() => void> = []
+    const handle = installSeat(ctx, {
+      render: () => null,
+      schedule: (run: () => void) => {
+        queued.push(run)
+        return queued.length
+      },
+      cancel: () => {},
+    })
+    // Nothing to read yet, so nothing registered, and a re-check is armed.
+    expect(handle.kind).toBe('none')
+    expect(queued).toHaveLength(1)
+    box.current = fake.slots
+    queued.shift()!()
+    expect(handle.kind).toBe('page')
+    expect(fake.entries).toHaveLength(2)
+    handle.dispose()
+  })
+
+  it('resolves layout at open time, not at install time', () => {
+    const fake = specOnly([MAIN, PANEL_SEAT])
+    const box: { current?: { selectPanel: (id: string | null) => void } } = {}
+    const ctx = { get: (name: string) => (name === 'layout' ? box.current : undefined) }
+    const handle = installSeat(ctx, { render: () => null, slots: fake.slots })
+    expect(handle.open()).toBe(false)
+    const selectPanel = vi.fn()
+    box.current = { selectPanel }
+    expect(handle.open()).toBe(true)
+    expect(selectPanel).toHaveBeenCalledWith(DEFAULT_SEAT_ID)
+    handle.dispose()
+  })
+})
+
+
