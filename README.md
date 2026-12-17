@@ -82,11 +82,11 @@ agent 侧：`mcp_registry_status` → `mcp_bridge_list_tools` → `mcp_bridge_ca
 
 ```
 npm run typecheck   # strict TS，0 错误
-npm run test        # vitest，578 用例（含市场目录/远程缓存/皮肤/视图/接线与 BDD、Changelog 校验）
+npm run test        # vitest，581 用例（含市场目录/远程缓存/皮肤/视图/接线与 BDD、Changelog 校验）
 npm run build       # tsdown → lib/index.js（dsh-tools external）
 ```
 
-- 目标宿主：DSH 0.2.0 线与 0.2.1-rc.1/rc.2/rc.3（`latest` = 0.3.92）；DSH 0.1.7 线用 `dsh-mcp-registry@dsh-0.1.7`（= 0.3.3）。
+- 目标宿主：DSH 0.2.0 线与 0.2.1-rc.1/rc.2/rc.3（`latest` = 0.3.93）；DSH 0.1.7 线用 `dsh-mcp-registry@dsh-0.1.7`（= 0.3.3）。
   **0.1.6 及以下不再支持也不再测**（作者决定，2026-10-13）：`engines.dsh`（顶层与 `dsh.engines.dsh` 两处）
   声明为有界区间 `>=0.1.7-rc.1 <0.3.0-0`（下限 = 0.1.7-rc.1，上限不含 0.3 线；0.1.6 及以下被拒），
   `peerDependencies` 仍逐 rc 枚举（npm 解析不默认带 `includePrerelease`），两者形状不同是故意的；
@@ -97,7 +97,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 
 ## 版本 ↔ DSH 宿主线
 
-版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.92**（`rc` = 0.3.92-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.92` 是逐切片发布的面板与市场线（0.3.89–0.3.92 为连接器市场四片），逐条记录见 [CHANGELOG](./CHANGELOG.md)：
+版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.93**（`rc` = 0.3.93-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.93` 是逐切片发布的面板与市场线（0.3.89–0.3.92 为连接器市场四片，0.3.93 修复市场卡片操作按钮缺少共享原语样式的问题），逐条记录见 [CHANGELOG](./CHANGELOG.md)：
 
 | npm 版本 | dist-tag | 目标 DSH 宿主 | 状态 |
 |---|---|---|---|
@@ -110,7 +110,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 | 0.3.4 / 0.3.5 | `dsh-0.2.0`（= `latest`） | 同上 | 0.2.0 线（MCP 注册表面与连接器管理修复） |
 | **0.3.6** | `dsh-0.2.0`（= `latest`） | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1`（TRIM5 精确枚举） | 0.2.1-rc.1 适配线（五写点同串收窄） |
 | 0.3.7 | `dsh-0.2.1-rc.2` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2`（TRIM6 精确枚举） | 0.2.1-rc.2 线 |
-| **0.3.8 – 0.3.92** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配，0.3.89–0.3.92 落地连接器市场（目录/远程缓存/皮肤/视图与接线） |
+| **0.3.8 – 0.3.93** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配，0.3.89–0.3.92 落地连接器市场（目录/远程缓存/皮肤/视图与接线），0.3.93 注入共享原语样式修复市场卡片按钮 |
 
 ## 设计边界（与 dsh-mcp-connector 同一条线）
 

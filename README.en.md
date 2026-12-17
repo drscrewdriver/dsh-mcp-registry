@@ -71,7 +71,7 @@ npm run build       # tsdown → lib/index.js (dsh-tools external)
 
 ## Version ↔ DSH host line
 
-Version numbers advance with the host release line. **`latest` = `0.3.92`** (`rc` = `0.3.92-rc.1`); the table below stops at `0.3.7` on purpose — `0.3.8`…`0.3.92` are the per-slice panel and market releases recorded in [CHANGELOG](./CHANGELOG.md) (`0.3.89`–`0.3.92` are the connector-market slices).
+Version numbers advance with the host release line. **`latest` = `0.3.93`** (`rc` = `0.3.93-rc.1`); the table below stops at `0.3.7` on purpose — `0.3.8`…`0.3.93` are the per-slice panel and market releases recorded in [CHANGELOG](./CHANGELOG.md) (`0.3.89`–`0.3.92` are the connector-market slices; `0.3.93` injects the shared primitive stylesheet so market-card buttons style correctly).
 
 | npm version | dist-tag | target DSH host | state |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Version numbers advance with the host release line. **`latest` = `0.3.92`** (`rc
 | 0.2.0 – 0.2.2 | — | `>=0.2.0-0` | superseded by 0.3.x |
 | 0.3.3 | `dsh-0.1.7` | `>=0.1.7-rc.1 <0.1.8-0 \|\| >=0.2.0-rc.1 <0.3.0-0` | 0.1.7 line pinned |
 | 0.3.4 – 0.3.7 | `dsh-0.2.0`, `dsh-0.2.1-rc.2`, `latest` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2` | 0.2.1-rc.2 line |
-| **0.3.8 – 0.3.92** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **current line**: one source file = one BDD mirror = one version, panel assembled from `shell`/`views/*` slices; `0.3.89`–`0.3.92` add the connector market (catalog, remote cache, skin, view and wiring) |
+| **0.3.8 – 0.3.93** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **current line**: one source file = one BDD mirror = one version, panel assembled from `shell`/`views/*` slices; `0.3.89`–`0.3.92` add the connector market (catalog, remote cache, skin, view and wiring); `0.3.93` injects the shared primitive stylesheet to fix market-card button styling |
 
 ## Design boundary (same line as dsh-mcp-connector)
 
