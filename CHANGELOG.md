@@ -1,3 +1,11 @@
+## 0.3.94 (2026-12-18)
+
+**市场滚动修复：面板挂载层填满宿主高度，`.mcr_scroll` 恢复为唯一 body 滚动区。**
+
+- `src/client/mount-sheet.ts`（本切片源文件）：新增 `.mcr_mount`（`display:flex;flex-direction:column;flex:1 1 0%;min-width:0;min-height:0;height:100%;width:100%`）与改造后的 `.mcr_root`（`flex:1 1 auto;height:auto;max-height:100%;overflow:hidden`）；`src/client/theme.ts` 把这两条规则拼进面板 SHEET 首部，`.mcr_scroll` 仍是唯一 body 滚动区。
+- 修复「连接器 → 市场」内容按内容高度解析（mount 仅约 235px）导致 `.mcr_scroll` 的 clientHeight 等于 scrollHeight、永不产生内部溢出、超出部分被宿主 `overflow:hidden` 裁掉的缺陷。headless Chromium 实测：mount 1080px = 宿主 1080px，`.mcr_scroll` clientH 1056 / scrollH 3524，滚动后 scrollTop>0 且底部分类可见。
+- B 切片：BDD 镜像 `bdd/client/mount-sheet.feature` 对应 `src/client/mount-sheet.ts`。
+
 ## 0.3.93-rc.1 (2026-12-17)
 
 - 预发布：BDD 镜像 `bdd/client/visual/primitive-inject.feature` 与本切片同 commit；正式版为同构建双发。

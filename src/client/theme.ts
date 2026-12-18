@@ -8,6 +8,8 @@
  * queries come for free.
  */
 
+import { MOUNT_SHEET } from './mount-sheet.js'
+
 export const PREFIX = 'mcr'
 
 /** Class vocabulary for the panel shell (all prefixed `mcr_`). */
@@ -86,7 +88,7 @@ export interface StyleDocumentLike {
 export const STYLE_ID = 'mcr-panel-theme'
 
 const SHEET: readonly string[] = [
-  ".mcr_root{box-sizing:border-box;container-type:inline-size;display:flex;flex-direction:column;min-height:0;height:100%;gap:8px;padding:12px 14px;color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-bg-base,transparent);font:inherit;font-size:13px;line-height:1.5}",
+  ...MOUNT_SHEET,
   ".mcr_header{box-sizing:border-box;display:flex;align-items:flex-start;gap:8px;min-width:0}",
   ".mcr_title{margin:0;font-size:15px;font-weight:600;line-height:1.3;color:var(--dsw-alias-label-primary,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
   ".mcr_sub{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-tertiary,rgba(127,127,127,.8));overflow:hidden;text-overflow:ellipsis}",

@@ -5,7 +5,7 @@
 # @bdd-anchor: STATUS_TONE
 # @bdd-anchor: StatusTone
 # @bdd-anchor: StyleDocumentLike
-# @bdd-hash: 7b3d4e2b56e8
+# @bdd-hash: 9687eac18b6f
 
 Feature: client/theme
   作为本仓维护者

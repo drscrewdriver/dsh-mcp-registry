@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.93",
-  "totalSlices": 64,
+  "to": "0.3.94",
+  "totalSlices": 65,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -792,6 +792,18 @@
       "published": {
         "rc": true,
         "release": true
+      }
+    },
+    {
+      "index": 65,
+      "src": "src/client/mount-sheet.ts",
+      "mirror": "bdd/client/mount-sheet.feature",
+      "version": "0.3.94",
+      "rcVersion": "0.3.94-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
       }
     }
   ],

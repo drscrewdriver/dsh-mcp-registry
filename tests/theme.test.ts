@@ -69,6 +69,18 @@ describe('theme stylesheet', () => {
     expect(THEME_STYLES).toContain('.mcr_badge:empty{display:none}')
   })
 
+  it('fills the host panel: .mcr_mount flex-fills and .mcr_root is a constrained flex item', () => {
+    // .mcr_mount must flex-fill the host panel so .mcr_root's height resolves
+    // against a real parent height instead of collapsing to content height.
+    expect(THEME_STYLES).toContain('.mcr_mount{box-sizing:border-box;display:flex;flex-direction:column;flex:1 1 0%;min-width:0;min-height:0;height:100%;width:100%}')
+    // .mcr_root must be a flex item capped at max-height:100% + overflow:hidden,
+    // NOT height:100% (the auto-height trap that made .mcr_scroll never overflow).
+    expect(THEME_STYLES).toContain('flex:1 1 auto;height:auto;max-height:100%;overflow:hidden')
+    expect(THEME_STYLES).not.toContain('flex-direction:column;min-height:0;height:100%;gap:8px')
+    // .mcr_scroll stays the single body scroll region.
+    expect(THEME_STYLES).toContain('.mcr_scroll{box-sizing:border-box;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px}')
+  })
+
   it('maps every status tone to a --dsw-alias token', () => {
     for (const tone of Object.values(STATUS_TONE)) {
       expect(tone.color).toContain('var(--dsw-alias-')
