@@ -46,6 +46,20 @@ describe('t()', () => {
   })
 })
 
+describe('content locales beyond the dictionary', () => {
+  it('keeps well-formed unknown tags for content i18n while dictionary lookups fall back to English', () => {
+    expect(setLang('ja-JP')).toBe('ja-JP')
+    expect(getLang()).toBe('ja-JP')
+    expect(t('retry')).toBe('Retry')
+    expect(wt('retry')).toBe('Retry')
+    expect(normalizeLang('ja-JP')).toBe('en')
+    expect(setLang('pt_BR')).toBe('pt-BR')
+    expect(t('retry')).toBe('Retry')
+    expect(setLang('not a locale')).toBe('en')
+    setLang('en')
+  })
+})
+
 describe('locale wiring', () => {
   it('normalises and detects tags', () => {
     expect(normalizeLang('zh-Hant-TW')).toBe('zh')

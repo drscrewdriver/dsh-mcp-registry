@@ -10,6 +10,14 @@ import type { ConnectorTransport } from '../core/model.ts'
 
 export type CatalogAuth = 'none' | 'bearer'
 
+/** Per-locale catalog copy. Every field is optional and falls back on its own. */
+export interface CatalogText {
+  name?: string
+  summary?: string
+  description?: string
+  tags?: string[]
+}
+
 export interface CatalogEntry {
   id: string
   name: string
@@ -28,6 +36,8 @@ export interface CatalogEntry {
   headers: Record<string, string>
   auth: CatalogAuth
   env: Record<string, string>
+  /** Optional translations keyed by locale tag (e.g. `zh`, `zh-CN`, `ja`). Missing fields read the top-level copy. */
+  i18n?: Record<string, CatalogText>
 }
 
 /** Raw connector shape accepted by RegistryStore.add (normalization stays in core/model). */
@@ -54,6 +64,11 @@ const ENV_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/
 const HEADER_KEY = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/
 const MAX_ENTRIES = 512
 const MAX_LIST = 64
+const LOCALE_KEY = /^[a-z]{2}(-[A-Z]{2})?$/
+const I18N_MAX_LOCALES = 64
+const I18N_TEXT_MAX = { name: 80, summary: 320, description: 4000 } as const
+const I18N_TAG_ITEM_MAX = 64
+const I18N_TAG_LIST_MAX = 64
 
 function obj(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
@@ -106,6 +121,37 @@ function httpUrl(value: unknown): string | null {
   }
 }
 
+/** Normalize one locale bucket: invalid or over-limit fields are dropped, never the entry. */
+function catalogText(value: unknown): CatalogText | null {
+  const rec = obj(value)
+  if (!rec) return null
+  const out: CatalogText = {}
+  for (const field of ['name', 'summary', 'description'] as const) {
+    if (rec[field] === undefined || rec[field] === null) continue
+    const text = str(rec[field], I18N_TEXT_MAX[field])
+    if (text !== null && text !== '') out[field] = text
+  }
+  if (rec.tags !== undefined && rec.tags !== null) {
+    const tags = stringList(rec.tags, I18N_TAG_ITEM_MAX, I18N_TAG_LIST_MAX)
+    if (tags !== null && tags.length > 0) out.tags = tags
+  }
+  return Object.keys(out).length > 0 ? out : null
+}
+
+/** Normalize the optional i18n map. Bad locale keys/buckets are skipped silently. */
+function i18nMap(value: unknown): Record<string, CatalogText> | null {
+  const rec = obj(value)
+  if (!rec) return null
+  const out: Record<string, CatalogText> = {}
+  for (const key of Object.keys(rec)) {
+    if (Object.keys(out).length >= I18N_MAX_LOCALES) break
+    if (!LOCALE_KEY.test(key)) continue
+    const text = catalogText(rec[key])
+    if (text) safeAssign(out, key, text)
+  }
+  return Object.keys(out).length > 0 ? out : null
+}
+
 function normalizeEntry(raw: unknown): CatalogEntry | null {
   const rec = obj(raw)
   if (!rec) return null
@@ -129,6 +175,7 @@ function normalizeEntry(raw: unknown): CatalogEntry | null {
   if (published === null) return null
   const homepage = rec.homepage === undefined || rec.homepage === null || rec.homepage === '' ? '' : httpUrl(rec.homepage)
   if (homepage === null) return null
+  const i18n = i18nMap(rec.i18n)
 
   if (transport === 'streamable-http') {
     const url = httpUrl(rec.url)
@@ -139,6 +186,7 @@ function normalizeEntry(raw: unknown): CatalogEntry | null {
       id, name, vendor, summary, description, category, tags,
       featured: rec.featured === true, published, homepage, transport,
       url, command: '', args: [], headers, auth, env: {},
+      ...(i18n ? { i18n } : {}),
     }
   }
 
@@ -153,6 +201,7 @@ function normalizeEntry(raw: unknown): CatalogEntry | null {
     id, name, vendor, summary, description, category, tags,
     featured: rec.featured === true, published, homepage, transport,
     url: '', command, args, headers: {}, auth, env,
+    ...(i18n ? { i18n } : {}),
   }
 }
 
@@ -233,6 +282,7 @@ export function entryToConnector(entry: CatalogEntry, token = ''): CatalogConnec
 export const BUNDLED_CATALOG: readonly CatalogEntry[] = validateCatalog([
   {
     id: 'filesystem', name: 'Filesystem', vendor: 'Model Context Protocol',
+    i18n: { zh: { name: '文件系统', summary: '在明确允许的目录内读取、搜索和编辑文件。', description: '官方本地文件系统 MCP 服务器。通过 npx 运行，提供文件读取、写入、目录浏览与搜索，所有操作仅限参数指定的目录。', tags: ['文件', '本地', '官方'] } },
     summary: 'Read, search and edit files inside directories you explicitly allow.',
     description: 'Official local filesystem MCP server. It runs through npx and exposes file reads, writes, directory listing and search bounded to the directories passed as arguments.',
     category: '开发工具', tags: ['files', 'local', 'official'], featured: true,
@@ -241,6 +291,7 @@ export const BUNDLED_CATALOG: readonly CatalogEntry[] = validateCatalog([
   },
   {
     id: 'memory', name: 'Memory', vendor: 'Model Context Protocol',
+    i18n: { zh: { name: '记忆', summary: '跨会话保留的持久化知识图谱记忆。', description: '官方知识图谱记忆服务器。在本地存储实体、关系与观察记录，后续会话无需重述上下文即可回忆。', tags: ['记忆', '知识图谱', '官方'] } },
     summary: 'Persistent knowledge graph memory that survives across conversations.',
     description: 'Official knowledge-graph memory server. Store entities, relations and observations locally so later sessions can recall them without restating context.',
     category: '效率工具', tags: ['memory', 'knowledge-graph', 'official'], featured: true,
@@ -249,6 +300,7 @@ export const BUNDLED_CATALOG: readonly CatalogEntry[] = validateCatalog([
   },
   {
     id: 'sequential-thinking', name: 'Sequential Thinking', vendor: 'Model Context Protocol',
+    i18n: { zh: { name: '顺序思考', summary: '可修订、可分支的结构化逐步推理。', description: '官方顺序思考服务器。将难题拆解为带编号的思考步骤，修订先前的步骤，并在给出最终答案前探索替代分支。', tags: ['推理', '规划', '官方'] } },
     summary: 'Structured step-by-step reasoning with revision and branching.',
     description: 'Official sequential thinking server. Break a hard problem into numbered thoughts, revise earlier steps, and explore alternative branches before committing to an answer.',
     category: '效率工具', tags: ['reasoning', 'planning', 'official'], featured: false,
@@ -257,6 +309,7 @@ export const BUNDLED_CATALOG: readonly CatalogEntry[] = validateCatalog([
   },
   {
     id: 'playwright', name: 'Playwright', vendor: 'Microsoft',
+    i18n: { zh: { name: 'Playwright 浏览器', summary: '驱动真实浏览器：导航、检查页面、点击、输入和截图。', description: 'Playwright MCP 通过无障碍快照为智能体提供浏览器自动化能力。适用于验证 Web 界面、复现点击和提取页面状态，无需脆弱的 CSS 选择器。', tags: ['浏览器', '测试', '自动化'] } },
     summary: 'Drive a real browser: navigate, inspect pages, click, type and screenshot.',
     description: 'Playwright MCP gives agents browser automation through accessibility snapshots. Useful for verifying web UIs, reproducing clicks and extracting page state without fragile selectors.',
     category: '开发工具', tags: ['browser', 'testing', 'automation'], featured: false,
@@ -265,6 +318,7 @@ export const BUNDLED_CATALOG: readonly CatalogEntry[] = validateCatalog([
   },
   {
     id: 'context7', name: 'Context7', vendor: 'Upstash',
+    i18n: { zh: { name: 'Context7 文档', summary: '为编程智能体提供最新的库文档与代码示例。', description: 'Context7 解析库名称并返回当前文档与代码片段，减少基于过时训练数据得出的回答。此预设使用托管的 streamable HTTP 端点；基本使用无需账号。', tags: ['文档', '编程', '远程'] } },
     summary: 'Up-to-date library documentation and code examples for coding agents.',
     description: 'Context7 resolves a library name and returns current documentation and snippets, reducing answers built on stale training data. This preset uses the hosted streamable HTTP endpoint; no account is required for basic use.',
     category: '知识检索', tags: ['docs', 'coding', 'remote'], featured: true,
@@ -273,6 +327,7 @@ export const BUNDLED_CATALOG: readonly CatalogEntry[] = validateCatalog([
   },
   {
     id: 'deepwiki', name: 'DeepWiki', vendor: 'Devin',
+    i18n: { zh: { name: 'DeepWiki 仓库百科', summary: '就任意公开 GitHub 仓库提问，并阅读生成的文档。', description: 'DeepWiki MCP 将 GitHub 仓库映射为可搜索的生成式文档与有源码依据的回答。托管端点通过 streamable HTTP 运行，基本查询无需令牌。', tags: ['GitHub', '文档', '远程'] } },
     summary: 'Ask questions about any public GitHub repository and read generated docs.',
     description: 'DeepWiki MCP maps a GitHub repository to searchable generated documentation and source-grounded answers. The hosted endpoint runs over streamable HTTP and basic queries need no token.',
     category: '知识检索', tags: ['github', 'docs', 'remote'], featured: false,

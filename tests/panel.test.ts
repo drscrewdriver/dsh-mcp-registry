@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PANEL_TABS, createPanel, failedSnapshot, statusOf, tabSpecs, type PanelApi } from '../src/client/panel.ts'
-import { t } from '../src/client/i18n.ts'
+import { setLang, t } from '../src/client/i18n.ts'
 import { BUNDLED_CATALOG } from '../src/market/catalog.ts'
 import { PRIMITIVES_STYLE_ID } from '../src/client/visual/primitive-inject.ts'
+
+beforeEach(() => { setLang('en') })
 
 /** A tiny DOM the vnode renderer can mount into (no jsdom in this repo). */
 class El {

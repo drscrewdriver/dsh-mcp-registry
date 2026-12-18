@@ -5,7 +5,7 @@
 # @bdd-anchor: normalizeLang
 # @bdd-anchor: detectLang
 # @bdd-anchor: setLang
-# @bdd-hash: 37ebef09648e
+# @bdd-hash: 5004dcfafeaf
 
 Feature: client/i18n
   作为本仓维护者

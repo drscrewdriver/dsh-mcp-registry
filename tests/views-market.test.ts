@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '../src/client/i18n.ts'
 import { BUNDLED_CATALOG, type CatalogEntry } from '../src/market/catalog.ts'
 import { MARKET_GROUP_PREVIEW, MarketDetail, MarketView, marketGroups, type MarketViewProps } from '../src/client/views/market.ts'
 import { SKIN_MARKET } from '../src/client/visual/skin-market.ts'
@@ -21,6 +22,8 @@ function byClass(root: VNode, cls: string): VNode[] {
 function click(node: VNode): void {
   ;(node.props.onClick as (() => void) | undefined)?.()
 }
+
+beforeEach(() => { setLang('en') })
 
 const NOOP_PROPS: MarketViewProps = { entries: BUNDLED_CATALOG }
 const labelsZh = { recommended: '推荐', detail: '详情', connect: '连接', config: '配置', showAll: '查看全部 {count} 个', groupCount: '{count} 个' }

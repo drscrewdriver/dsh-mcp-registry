@@ -11,7 +11,7 @@ DSH 插件：**MCP 连接器受治理注册表**。借鉴 [dsh-mcp-connector](ht
 ## 它做什么
 
 - **注册表**：登记 stdio / streamable-http MCP 连接器，持久化在 `~/.dsh/mcp-registry/registry.json`（原子写 + 写后回读 + 滚动快照 ≤20）。
-- **连接器市场**：连接器页签分「市场 | 已连接」；内置 6 条可离线使用的 MCP 预设（Filesystem / Memory / Sequential Thinking / Playwright 走 npx，Context7 / DeepWiki 走 streamable-http），支持搜索、分类胶囊、推荐区、分组卡片与详情抽屉；可选 volatile `catalogUrl` 远程目录（4s 超时、512KB 上限、ETag 缓存，失败回退内置并带可重试错误）。连接经现有 `add` → `probe` 落地；已连接条目按钮变「配置」。
+- **连接器市场**：连接器页签分「市场 | 已连接」；内置 6 条可离线使用的 MCP 预设（Filesystem / Memory / Sequential Thinking / Playwright 走 npx，Context7 / DeepWiki 走 streamable-http），支持搜索、分类胶囊、推荐区、分组卡片与详情抽屉；可选 volatile `catalogUrl` 远程目录（4s 超时、512KB 上限、ETag 缓存，失败回退内置并带可重试错误）。连接经现有 `add` → `probe` 落地；已连接条目按钮变「配置」。 条目文案可选带 `i18n`（按 locale 分桶的 `name/summary/description/tags`），6 条内置条目均内置中文文案；卡片与详情随界面语言切换所选语言，缺译字段逐项回退英文原文，中文界面下未翻译条目显示「原文」标记；远程条目与旧缓存缺 `i18n` 时行为不变。
 - **四级 fail-closed 授权**：全局开关 → 连接器 `permissionMode`（缺省 review-all）→ 工具级 grant → 服务器活声明证据（仅内存，重启即失效）。`destructiveHint` 是硬否决：已知危险压过任何授权。
 - **诚实桥接**：agent 用 `mcp_bridge_call` 调 MCP 工具；review 判定返回结构化 `needs_review`（含 grant 指引），**不执行、不伪装**。
 - **fail-loud 导入**：`mcpServers` JSON 里 `args` 是字符串、`command` 带空格无 args、`__proto__` 键 → 一律带 id 报错拒绝（openhanako 静默丢 args bug 的反向验收）；导入落地默认 disabled + 待人工确认。
@@ -82,7 +82,7 @@ agent 侧：`mcp_registry_status` → `mcp_bridge_list_tools` → `mcp_bridge_ca
 
 ```
 npm run typecheck   # strict TS，0 错误
-npm run test        # vitest，581 用例（含市场目录/远程缓存/皮肤/视图/接线与 BDD、Changelog 校验）
+npm run test        # vitest，603 用例（含市场目录/远程缓存/内容多语言/皮肤/视图/接线与 BDD、Changelog 校验）
 npm run build       # tsdown → lib/index.js（dsh-tools external）
 ```
 
@@ -97,7 +97,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 
 ## 版本 ↔ DSH 宿主线
 
-版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.94**（`rc` = 0.3.94-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.94` 是逐切片发布的面板与市场线（0.3.89–0.3.92 为连接器市场四片，0.3.93 修复市场卡片操作按钮缺少共享原语样式的问题，0.3.94 修复市场面板滚动被宿主裁切的问题），逐条记录见 [CHANGELOG](./CHANGELOG.md)：
+版本号按 DSH 宿主发布线预留进度；**`latest` = 0.3.95**（`rc` = 0.3.95-rc.1）。下表停在 0.3.7，`0.3.8`…`0.3.95` 是逐切片发布的面板与市场线（0.3.89–0.3.92 为连接器市场四片，0.3.93 修复市场卡片操作按钮缺少共享原语样式的问题，0.3.94 修复市场面板滚动被宿主裁切的问题，0.3.95 落地连接器市场内容多语言：目录 `i18n` 数据层、`catalogText` 逐字段回退与 6 条内置条目的中文文案），逐条记录见 [CHANGELOG](./CHANGELOG.md)：
 
 | npm 版本 | dist-tag | 目标 DSH 宿主 | 状态 |
 |---|---|---|---|
@@ -110,7 +110,7 @@ npm run build       # tsdown → lib/index.js（dsh-tools external）
 | 0.3.4 / 0.3.5 | `dsh-0.2.0`（= `latest`） | 同上 | 0.2.0 线（MCP 注册表面与连接器管理修复） |
 | **0.3.6** | `dsh-0.2.0`（= `latest`） | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1`（TRIM5 精确枚举） | 0.2.1-rc.1 适配线（五写点同串收窄） |
 | 0.3.7 | `dsh-0.2.1-rc.2` | `0.1.7-rc.1 \|\| 0.1.7-rc.2 \|\| 0.2.0-rc.1 \|\| 0.2.0-rc.2 \|\| 0.2.1-rc.1 \|\| 0.2.1-rc.2`（TRIM6 精确枚举） | 0.2.1-rc.2 线 |
-| **0.3.8 – 0.3.94** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配，0.3.89–0.3.92 落地连接器市场（目录/远程缓存/皮肤/视图与接线），0.3.93 注入共享原语样式修复市场卡片按钮，0.3.94 让挂载层填满宿主高度、恢复 `.mcr_scroll` 内部滚动 |
+| **0.3.8 – 0.3.95** | `latest` + `rc` | `>=0.1.7-rc.1 <0.4.0-0` | **当前主推线**：一源文件 = 一镜像 = 一版本，面板由 `shell`/`views/*` 等切片装配，0.3.89–0.3.92 落地连接器市场（目录/远程缓存/皮肤/视图与接线），0.3.93 注入共享原语样式修复市场卡片按钮，0.3.94 让挂载层填满宿主高度、恢复 `.mcr_scroll` 内部滚动；0.3.95 落地连接器市场内容多语言（`i18n` 数据层、`catalogText` 分字段回退与内置中文文案） |
 
 ## 设计边界（与 dsh-mcp-connector 同一条线）
 

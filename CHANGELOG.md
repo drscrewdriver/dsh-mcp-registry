@@ -1,3 +1,15 @@
+## 0.3.95 (2026-12-18)
+
+**市场内容多语言：目录 i18n 数据层 + 市场卡片/详情随界面语言切换；0.3.94 的滚动修复随本切片重发包。**
+
+- `src/market/catalog-text.ts`（本切片源文件）：新增 `catalogText(entry, lang)` —— 按 locale 取条目文案（精确 tag → 基语言 → 同基区域回退），缺字段逐项回退顶层英文；返回 `localized` 标记至少一个字段命中；`tags` 返回副本，调用方不改写目录。
+- `src/market/catalog.ts`：新增 `CatalogText` 与 `CatalogEntry.i18n?`；`validateCatalog` 以 `^[a-z]{2}(-[A-Z]{2})?$` 校验 locale key，name 80 / summary 320 / description 4000 / tags ≤64 项×≤64 字的逐字段上限——非法字段丢弃而条目保留；6 条内置条目全部补 `i18n.zh`（名称/摘要/描述/标签）；远程目录与旧缓存条目缺 `i18n` 时行为不变，`mergeCatalog` 保留远程覆盖的 `i18n`。
+- `src/client/i18n.ts`：`Lang` 放宽为 `string`；`setLang('ja-JP')` 等未知但合法的 tag 保留给内容层，`t()`/DICT 仍为 zh/en 且未知语言读英文；`zh-*`/`en-*` 仍归并为 zh/en。
+- `src/client/views/market.ts` + `src/client/panel.ts`：市场卡片（名称/摘要/首字母/aria-label/title）、详情抽屉（描述/标签）与抽屉标题改走 `catalogText`；zh 界面下缺少译文且 `localized=false` 的条目显示「原文」badge（DICT 增 `mktOriginal`）。搜索仍按目录原文匹配。
+- 测试：新增 `tests/catalog-text.test.ts`（15：整命中/部分/全缺/tags 回退/地区/ja、校验器字段级丢弃、内置 zh 全覆盖、合并保留）与 `tests/views-market-i18n.test.ts`（5：zh/en 渲染、详情、原文 badge、ja-JP 第三语言），`tests/i18n.test.ts`、`tests/views-market.test.ts`（固定英文）增断言；`npm test` 60 files / 603 tests passed，typecheck/build 绿，行数门禁绿。
+- 滚轮：0.3.94 已验证的 `.mcr_mount>div` 匿名包装层高度链修复随本切片重新构建发布；webfarm 真浏览器验收证据见 `.agents/plans/mcp-scroll-and-market-i18n/findings.md`。
+- B 切片：BDD 镜像 `bdd/market/catalog-text.feature` 对应 `src/market/catalog-text.ts`。
+
 ## 0.3.94-rc.1 (2026-12-18)
 
 - 预发布：BDD 镜像 `bdd/client/mount-sheet.feature` 与本切片同 commit；正式版为同构建双发。

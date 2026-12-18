@@ -9,7 +9,8 @@
 
 export const NS = 'dsh-mcp-registry'
 
-export type Lang = 'zh' | 'en'
+/** Any BCP-47-ish UI locale tag. DICT still ships zh/en; other tags read English chrome. */
+export type Lang = string
 
 /** zh is the source of truth; en is required to cover every key. */
 export const DICT: Record<string, { zh: string; en: string }> = {
@@ -278,22 +279,36 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   mktNotConnectable: { zh: '该目录条目的传输方式或认证方式暂不可连接', en: 'This catalog entry has an unsupported transport or auth mode' },
   mktConnectFailed: { zh: '连接失败：{message}', en: 'Connect failed: {message}' },
   mktDetailLoading: { zh: '正在加载连接器详情…', en: 'Loading connector details…' },
+  mktOriginal: { zh: '原文', en: 'Original' },
 }
 
 /** Current language; set by `bindLocale` or `setLang`. */
 let lang: Lang = 'en'
 
-/** Map any locale tag (`zh-CN`, `en-US`, `ja`) onto the two dictionaries. */
+/**
+ * Canonical tag for the active UI language. `zh-*` / `en-*` collapse onto the
+ * two dictionaries; other well-formed tags (ja, pt-BR, …) stay intact so
+ * content-level i18n can use them while `t()` keeps falling back to English.
+ */
+function canonicalLang(tag: unknown): Lang {
+  const raw = typeof tag === 'string' ? tag.trim().replace(/_/g, '-') : ''
+  if (raw === '') return 'en'
+  const lower = raw.toLowerCase()
+  if (lower === 'zh' || lower.startsWith('zh-')) return 'zh'
+  if (lower === 'en' || lower.startsWith('en-')) return 'en'
+  return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(raw) ? raw : 'en'
+}
+
+/** Map any locale tag (`zh-CN`, `en-US`, `ja`) onto the two dictionaries — unknown tags read English. */
 export function normalizeLang(tag: unknown): Lang {
-  const raw = typeof tag === 'string' ? tag.toLowerCase() : ''
-  return raw.startsWith('zh') ? 'zh' : 'en'
+  return canonicalLang(tag) === 'zh' ? 'zh' : 'en'
 }
 
 /** Detect the language from a navigator-like object (safe outside a browser). */
 export function detectLang(nav?: { language?: string }): Lang {
   try {
     const source = nav ?? (globalThis as any).navigator
-    return normalizeLang(source?.language)
+    return canonicalLang(source?.language)
   } catch {
     return 'en'
   }
@@ -301,9 +316,9 @@ export function detectLang(nav?: { language?: string }): Lang {
 
 lang = detectLang()
 
-/** Switch the active language (returns the normalized tag). */
+/** Switch the active language (returns the canonical tag; unknown tags fall back to en in DICT). */
 export function setLang(next: unknown): Lang {
-  lang = normalizeLang(next)
+  lang = canonicalLang(next)
   return lang
 }
 

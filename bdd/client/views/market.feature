@@ -5,7 +5,7 @@
 # @bdd-anchor: marketGroups
 # @bdd-anchor: MarketLabels
 # @bdd-anchor: MARKET_LABELS_ZH
-# @bdd-hash: 21845f823480
+# @bdd-hash: c52012d8be9b
 
 Feature: client/views/market
   作为本仓维护者

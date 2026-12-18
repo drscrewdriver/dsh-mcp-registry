@@ -14,7 +14,7 @@
  *   placeholder and its selection restored. Without that the box would blur on
  *   each keystroke.
  */
-import { t } from './i18n.ts'
+import { getLang, t } from './i18n.ts'
 import { CLASS } from './theme.ts'
 import { attachTheme } from './theme-attach.ts'
 import {
@@ -32,6 +32,7 @@ import type { Row, StatusSnapshot } from './store.ts'
 import { Connectors, rowLabel, toolNames, type ConnectorRow, type SortKey, type StatusFilter } from './views/connectors.ts'
 import { MarketDetail, MarketView, type MarketLabels, type MarketSegment } from './views/market.ts'
 import { categoryCounts, entryToConnector, isConnectable, type CatalogEntry } from '../market/catalog.ts'
+import { catalogText } from '../market/catalog-text.ts'
 import { injectMarketStyles } from './visual/skin-market.ts'
 import { injectPrimitivesStyles } from './visual/primitive-inject.ts'
 import {
@@ -205,6 +206,7 @@ function marketLabels(): MarketLabels {
     authNone: t('mktAuthNone'), authBearer: t('mktAuthBearer'), connect: t('mktConnect'), config: t('mktConfig'), detail: t('mktDetail'),
     tags: t('mktTags'), servers: t('mktServers'), authMode: t('mktAuthMode'), homepage: t('mktHomepage'),
     tokenLabel: t('mktTokenLabel'), tokenPlaceholder: t('mktTokenPlaceholder'),
+    original: t('mktOriginal'),
   }
 }
 
@@ -429,7 +431,7 @@ export function createPanel(deps: PanelDeps): PanelHandle {
       : undefined
     const marketDrawer = selected !== undefined && segment === 'market'
       ? DrawerVisual({
-          title: selected.name,
+          title: catalogText(selected, getLang()).name,
           onClose: closeMarketDrawer,
           closeLabel: t('close'),
           children: [MarketDetail({

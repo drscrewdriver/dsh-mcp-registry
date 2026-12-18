@@ -10,6 +10,8 @@ import { buttonClass } from '../visual/primitives.ts'
 import { SKIN_MARKET } from '../visual/skin-market.ts'
 import { EmptyVisual, ErrorVisual, SkeletonVisual } from '../visual/states.ts'
 import { categoryCounts, isConnectable, listCatalog, type CatalogEntry } from '../../market/catalog.ts'
+import { catalogText } from '../../market/catalog-text.ts'
+import { getLang } from '../i18n.ts'
 
 export type MarketSegment = 'market' | 'connected'
 export type MarketCategory = string
@@ -66,6 +68,8 @@ export interface MarketLabels {
   homepage: string
   tokenLabel: string
   tokenPlaceholder: string
+  /** Badge shown when the UI language is not English but the entry has no translation. */
+  original: string
 }
 
 export const MARKET_LABELS_ZH: MarketLabels = {
@@ -80,6 +84,7 @@ export const MARKET_LABELS_ZH: MarketLabels = {
   authNone: '无需认证', authBearer: 'Bearer', connect: '连接', config: '配置', detail: '详情',
   tags: '标签', servers: '服务器', authMode: '认证方式', homepage: '主页',
   tokenLabel: 'Bearer Token', tokenPlaceholder: '粘贴访问令牌（仅保存在本机连接器配置）',
+  original: '原文',
 }
 
 export const MARKET_LABELS_EN: MarketLabels = {
@@ -94,6 +99,7 @@ export const MARKET_LABELS_EN: MarketLabels = {
   authNone: 'No auth', authBearer: 'Bearer', connect: 'Connect', config: 'Configure', detail: 'Details',
   tags: 'Tags', servers: 'Server', authMode: 'Authentication', homepage: 'Homepage',
   tokenLabel: 'Bearer token', tokenPlaceholder: 'Paste an access token (stored only in the local connector config)',
+  original: 'Original',
 }
 
 export const MARKET_GROUP_PREVIEW = 4
@@ -106,8 +112,8 @@ function withCount(template: string, count: number): string {
   return template.replace(/\{count\}/g, String(count))
 }
 
-function initialOf(entry: CatalogEntry): string {
-  const name = (entry.name || entry.vendor || entry.id).trim()
+function initialOf(entry: CatalogEntry, displayName: string): string {
+  const name = (displayName || entry.vendor || entry.id).trim()
   return name.length > 0 ? name.slice(0, 1).toUpperCase() : '?'
 }
 
@@ -153,6 +159,8 @@ function segmentButton(id: MarketSegment, label: string, count: number, active: 
 }
 
 function cardNode(entry: CatalogEntry, props: MarketViewProps, labels: MarketLabels): VNode {
+  const copy = catalogText(entry, getLang())
+  const untranslated = !copy.localized && getLang() !== 'en'
   const connected = (props.connectedIds ?? []).includes(entry.id)
   const stop = (event?: ClickEvent): void => { event?.stopPropagation?.() }
   const open = (): void => { props.onOpen?.(entry) }
@@ -165,23 +173,24 @@ function cardNode(entry: CatalogEntry, props: MarketViewProps, labels: MarketLab
   const cardClass = `${SKIN_MARKET.card}${entry.featured ? ' ' + SKIN_MARKET.cardFeatured : ''}`
   return h('article', {
     class: cardClass, 'data-entry': entry.id, 'data-featured': entry.featured ? 'true' : undefined,
-    tabIndex: 0, 'aria-label': entry.name,
+    tabIndex: 0, 'aria-label': copy.name,
     onClick: open,
     onKeyDown: (event?: { key?: string; preventDefault?: () => void }) => {
       if (event?.key === 'Enter' || event?.key === ' ') { event.preventDefault?.(); open() }
     },
   },
     h('div', { class: SKIN_MARKET.cardHead },
-      h('span', { class: SKIN_MARKET.lead, 'aria-hidden': 'true' }, initialOf(entry)),
+      h('span', { class: SKIN_MARKET.lead, 'aria-hidden': 'true' }, initialOf(entry, copy.name)),
       h('div', { class: SKIN_MARKET.cardTitles },
-        h('h3', { class: SKIN_MARKET.title, title: entry.name }, entry.name),
+        h('h3', { class: SKIN_MARKET.title, title: copy.name }, copy.name),
         h('p', { class: SKIN_MARKET.vendor }, entry.vendor),
       ),
     ),
-    h('p', { class: SKIN_MARKET.summary }, entry.summary),
+    h('p', { class: SKIN_MARKET.summary }, copy.summary),
     h('div', { class: SKIN_MARKET.badges },
       h('span', { class: SKIN_MARKET.badge, 'data-tone': 'category', 'data-badge': 'category' }, entry.category),
       h('span', { class: SKIN_MARKET.badge, 'data-tone': 'auth', 'data-badge': 'auth' }, authLabel(entry, labels)),
+      untranslated ? h('span', { class: SKIN_MARKET.badge, 'data-badge': 'original' }, labels.original) : null,
     ),
     h('div', { class: SKIN_MARKET.actions },
       h('button', { type: 'button', class: buttonClass('ghost'), 'data-action': 'market-detail', 'data-entry': entry.id, onClick: (event?: ClickEvent) => { stop(event); open() } }, labels.detail),
@@ -345,6 +354,8 @@ export interface MarketDetailProps {
 export function MarketDetail(props: MarketDetailProps): VNode {
   const entry = props.entry
   const labels = resolveLabels(props.labels)
+  const copy = catalogText(entry, getLang())
+  const untranslated = !copy.localized && getLang() !== 'en'
   const token = props.token ?? ''
   const connected = props.connected === true
   const needsToken = entry.auth === 'bearer' && !connected
@@ -372,13 +383,14 @@ export function MarketDetail(props: MarketDetailProps): VNode {
     h('div', { class: SKIN_MARKET.detailMeta },
       h('span', { class: SKIN_MARKET.badge, 'data-tone': 'category' }, entry.category),
       h('span', { class: SKIN_MARKET.badge, 'data-tone': 'auth' }, authLabel(entry, labels)),
+      untranslated ? h('span', { class: SKIN_MARKET.badge, 'data-badge': 'original' }, labels.original) : null,
       h('span', {}, entry.vendor),
     ),
-    h('p', { class: SKIN_MARKET.detailDesc }, entry.description),
-    entry.tags.length > 0
+    h('p', { class: SKIN_MARKET.detailDesc }, copy.description),
+    copy.tags.length > 0
       ? h('div', { class: SKIN_MARKET.detailSection },
           h('p', { class: SKIN_MARKET.detailLabel }, labels.tags),
-          h('div', { class: SKIN_MARKET.detailTags }, ...entry.tags.map((tag) => h('span', { class: SKIN_MARKET.tag }, tag))),
+          h('div', { class: SKIN_MARKET.detailTags }, ...copy.tags.map((tag) => h('span', { class: SKIN_MARKET.tag }, tag))),
         )
       : null,
     h('div', { class: SKIN_MARKET.detailSection },

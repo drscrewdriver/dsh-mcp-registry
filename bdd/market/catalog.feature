@@ -1,11 +1,11 @@
 # @bdd-source: src/market/catalog.ts
 # @bdd-anchor: CatalogAuth
+# @bdd-anchor: CatalogText
 # @bdd-anchor: CatalogEntry
 # @bdd-anchor: CatalogConnectorDraft
 # @bdd-anchor: CatalogQuery
 # @bdd-anchor: validateCatalog
-# @bdd-anchor: mergeCatalog
-# @bdd-hash: 5cbdd2932a25
+# @bdd-hash: 94934721b5c9
 
 Feature: market/catalog
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: market/catalog
 
   Scenario: 【现状】market/catalog 的导出面与锚点一致
     Given 源码文件 "src/market/catalog.ts" 存在于当前工作树
-    And 其导出面包含 `CatalogAuth`、`CatalogEntry`、`CatalogConnectorDraft`、`CatalogQuery`、`validateCatalog`、`mergeCatalog`
+    And 其导出面包含 `CatalogAuth`、`CatalogText`、`CatalogEntry`、`CatalogConnectorDraft`、`CatalogQuery`、`validateCatalog`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/market/catalog.feature 的锚点与源码导出一一对应
 
