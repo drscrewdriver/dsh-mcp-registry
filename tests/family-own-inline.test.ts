@@ -16,9 +16,10 @@ describe('mcp-registry 家族接管 own 卡内联直挂（tab-switch）', () => 
     expect(SRC).toMatch(/effective === ownId && renderOwn/)
   })
 
-  it('接管 inject 面提供 ownId/ownLabel + renderOwn(SettingsCard, configScopeLive)', () => {
+  it('接管 inject 面提供 ownId/ownLabel + renderOwn(SettingsCard, 延迟解析的 scope getter)', () => {
     expect(SRC).toMatch(/ownId: ID,/)
-    expect(SRC).toMatch(/renderOwn: function \(\): any \{ return React\.createElement\(SettingsCard, \{ scope: configScopeLive\(ctx\) \}\)/)
+    // A getter, not a captured value: `configForms` can arm after this render.
+    expect(SRC).toMatch(/renderOwn: function \(\): any \{ return React\.createElement\(SettingsCard, \{ scope: function \(\): any \{ return configScopeLive\(ctx\) \} \}\)/)
   })
 
   it('own tab 标签用 famTitle（MCP 注册表），不得复用节标题 familyTitle（起子插件设置）', () => {

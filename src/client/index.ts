@@ -15,6 +15,7 @@ import { createGateway, createPanel } from './panel.ts'
 import { renderRow } from './seat-row.ts'
 import { installSeat } from './seat.ts'
 import { render } from './shell.ts'
+import { SCOPE_POLL_MS, resolveScope, scopeReadiness } from './scope-face.ts'
 import { Settings } from './views/settings.ts'
 
 declare function require(id: string): any
@@ -59,12 +60,28 @@ const SYNC_STATUS: Record<string, { phase: 'pending' | 'failed'; error?: string 
 
 /** The config card: the vnode settings view mounted inside a React wrapper. */
 function SettingsCard(props: any): any {
-  const scope = props.scope
-  const ready = Boolean(scope && typeof scope.getSnapshot === 'function')
+  // Both shapes reach here (see scope-face.ts): a getter (family tab, plugins
+  // card — the configForms service can arm after the slot factory ran) and a
+  // plain handle (renderOwn). Reading only the handle made every card claim
+  // "no config surface on this host" on a host that has one.
+  const scope = resolveScope(props.scope)
+  const ready = scope !== undefined
+  const [, rerender] = React.useState(0)
+  React.useEffect(function (): (() => void) | undefined {
+    if (ready) return undefined
+    const timer = setInterval(function (): void {
+      rerender(function (n: number): number { return n + 1 })
+    }, SCOPE_POLL_MS)
+    return function (): void { clearInterval(timer) }
+  }, [ready])
   const snapshot = React.useSyncExternalStore(
-    function (listener: () => void) { return ready ? scope.subscribe(listener) : function (): void {} },
-    function () { return ready ? scope.getSnapshot() : null },
+    function (listener: () => void) { return scope ? scope.subscribe(listener) : function (): void {} },
+    function () { return scope ? scope.getSnapshot() : null },
   )
+  // "No handle" and "host serves configForms but not this namespace" both mean
+  // unreadable; a live handle with a `loading` snapshot does NOT — it just has
+  // no values yet, so the form renders with defaults instead of the notice.
+  const readiness = scopeReadiness(scope, snapshot)
   const box = React.useRef(null)
   const advanced = React.useState(false)
   const tick = React.useState(0)
@@ -77,11 +94,11 @@ function SettingsCard(props: any): any {
     host.replaceChildren(render(Settings({
       value: (snapshot && snapshot.value) || {},
       writable: Boolean(snapshot) && snapshot.writable === true,
-      scopeReady: ready,
+      scopeReady: readiness === 'ready',
       advancedOpen: advanced[0] === true,
       status: SYNC_STATUS as any,
       onSet: function (key: string, value: unknown): void {
-        if (!ready || typeof scope.set !== 'function') return
+        if (!scope || typeof scope.set !== 'function') return
         SYNC_STATUS[key] = { phase: 'pending' }
         bump()
         Promise.resolve(scope.set(key, value)).then(function (): void {
@@ -98,7 +115,7 @@ function SettingsCard(props: any): any {
       },
       onToggleAdvanced: function (open: boolean): void { advanced[1](open) },
     }), documentLike))
-  }, [snapshot, advanced[0], tick[0], ready])
+  }, [snapshot, advanced[0], tick[0], readiness])
   return React.createElement('div', { ref: box })
 }
 
@@ -186,7 +203,7 @@ function apply(ctx: any): void {
             // never the section title (familyTitle, "起子插件设置") — the section
             // nav already says that; a tab repeating it reads as a mislabeled card.
             ownLabel: t('famTitle'),
-            renderOwn: function (): any { return React.createElement(SettingsCard, { scope: configScopeLive(ctx) }) },
+            renderOwn: function (): any { return React.createElement(SettingsCard, { scope: function (): any { return configScopeLive(ctx) } }) },
           } },
           children: { 'dsh-family.tab': { kind: 'list', scope: 'root' } },
         }, FamilySection)

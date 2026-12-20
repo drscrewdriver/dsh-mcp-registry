@@ -1,3 +1,11 @@
+## 0.3.98 (2026-12-20)
+
+**修复设置卡在正常宿主上误报「配置字段此宿主线不可读」。**
+
+- 新增 `src/client/scope-face.ts`：`resolveScope` 同时接受 `configForms` 句柄**与**取句柄的函数（宿主的 `bindInjectSources` 原样展开 `inject()` 面，函数成员不会被调用），未就绪时按 0.2.13 契约每 500ms 重渲染；`scopeReadiness` 把「无句柄 / 命名空间未服务 / 快照 loading」三态分开判定。
+- `src/client/index.ts`：`SettingsCard` 改为经 `resolveScope` 读 `props.scope`，不再假设它已是句柄；`renderOwn` 改传 getter（`configForms` 可能在 slot 工厂执行后才就绪）。
+- 回归来源：0.3.9x 重构把 `SettingsCard` 改成只吃句柄值，而 family tab / plugins 卡一直传 getter —— `getSnapshot` 查在函数本身，`ready` 恒为 false，于是有 `configForms` 的宿主也一直显示该提示。
+
 ## 0.3.97 (2026-12-20)
 
 **修复 family 设置节 own tab 标题误用共享节名「起子插件设置」。**
