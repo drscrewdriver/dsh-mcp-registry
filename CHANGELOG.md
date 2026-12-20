@@ -1,3 +1,9 @@
+## 0.3.97 (2026-12-20)
+
+**修复 family 设置节 own tab 标题误用共享节名「起子插件设置」。**
+
+- `src/client/index.ts`：own family tab 的 `ownLabel` 从共享节 title（`t("familyTitle")` =「起子插件设置」）改为插件自身标签页标题（`t("famTitle")` =「MCP 注册表」），消除 tab 重复共享节名的误标。
+
 ## 0.3.96 (2026-12-18)
 
 **bundle 列表磁贴图标转正：新增 icon.svg，package.json 声明 `icon` 字段。**
