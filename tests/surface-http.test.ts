@@ -185,8 +185,8 @@ describe('connector market gateway routes', () => {
     expect(r.status).toBe(200)
     expect(r.body.ok).toBe(true)
     expect(seenUrl).toBe('https://catalog.example.test/connectors.json')
-    expect(r.body.value.entries).toHaveLength(6)
-    expect(r.body.value.categories).toEqual({ '开发工具': 2, '效率工具': 2, '知识检索': 2 })
+    expect(r.body.value.entries).toHaveLength(7)
+    expect(r.body.value.categories).toEqual({ '开发工具': 2, '效率工具': 2, '知识检索': 3 })
     expect(r.body.value.source).toBe('remote')
     expect(r.body.value.fetchedAt).toBe(1_700_000_000_123)
     expect(r.body.value.error).toBeNull()
@@ -211,8 +211,8 @@ describe('connector market gateway routes', () => {
     expect(r.body.value.source).toBe('bundled')
     expect(r.body.value.error).toBe('remote down')
     expect(r.body.value.refreshed).toBe(true)
-    expect(r.body.value.entries).toHaveLength(6)
-    expect(r.body.value.categories).toEqual({ '开发工具': 2, '效率工具': 2, '知识检索': 2 })
+    expect(r.body.value.entries).toHaveLength(7)
+    expect(r.body.value.categories).toEqual({ '开发工具': 2, '效率工具': 2, '知识检索': 3 })
   })
 
   it('catalogUrl defaults to empty and resolveConfig trims a configured URL', () => {

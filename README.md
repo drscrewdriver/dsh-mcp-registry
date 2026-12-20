@@ -11,7 +11,7 @@ DSH 插件：**MCP 连接器受治理注册表**。借鉴 [dsh-mcp-connector](ht
 ## 它做什么
 
 - **注册表**：登记 stdio / streamable-http MCP 连接器，持久化在 `~/.dsh/mcp-registry/registry.json`（原子写 + 写后回读 + 滚动快照 ≤20）。
-- **连接器市场**：连接器页签分「市场 | 已连接」；内置 6 条可离线使用的 MCP 预设（Filesystem / Memory / Sequential Thinking / Playwright 走 npx，Context7 / DeepWiki 走 streamable-http），支持搜索、分类胶囊、推荐区、分组卡片与详情抽屉；可选 volatile `catalogUrl` 远程目录（4s 超时、512KB 上限、ETag 缓存，失败回退内置并带可重试错误）。连接经现有 `add` → `probe` 落地；已连接条目按钮变「配置」。 条目文案可选带 `i18n`（按 locale 分桶的 `name/summary/description/tags`），6 条内置条目均内置中文文案；卡片与详情随界面语言切换所选语言，缺译字段逐项回退英文原文，中文界面下未翻译条目显示「原文」标记；远程条目与旧缓存缺 `i18n` 时行为不变。
+- **连接器市场**：连接器页签分「市场 | 已连接」；内置 7 条可离线使用的 MCP 预设（Filesystem / Memory / Sequential Thinking / Playwright 走 npx，Context7 / DeepWiki / Health Vietnam 走 streamable-http），支持搜索、分类胶囊、推荐区、分组卡片与详情抽屉；可选 volatile `catalogUrl` 远程目录（4s 超时、512KB 上限、ETag 缓存，失败回退内置并带可重试错误）。连接经现有 `add` → `probe` 落地；已连接条目按钮变「配置」。 条目文案可选带 `i18n`（按 locale 分桶的 `name/summary/description/tags`），7 条内置条目均内置中文文案；卡片与详情随界面语言切换所选语言，缺译字段逐项回退英文原文，中文界面下未翻译条目显示「原文」标记；远程条目与旧缓存缺 `i18n` 时行为不变。
 - **四级 fail-closed 授权**：全局开关 → 连接器 `permissionMode`（缺省 review-all）→ 工具级 grant → 服务器活声明证据（仅内存，重启即失效）。`destructiveHint` 是硬否决：已知危险压过任何授权。
 - **诚实桥接**：agent 用 `mcp_bridge_call` 调 MCP 工具；review 判定返回结构化 `needs_review`（含 grant 指引），**不执行、不伪装**。
 - **fail-loud 导入**：`mcpServers` JSON 里 `args` 是字符串、`command` 带空格无 args、`__proto__` 键 → 一律带 id 报错拒绝（openhanako 静默丢 args bug 的反向验收）；导入落地默认 disabled + 待人工确认。

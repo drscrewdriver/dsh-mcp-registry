@@ -5,7 +5,7 @@
 # @bdd-anchor: CatalogConnectorDraft
 # @bdd-anchor: CatalogQuery
 # @bdd-anchor: validateCatalog
-# @bdd-hash: 94934721b5c9
+# @bdd-hash: 020395888577
 
 Feature: market/catalog
   作为本仓维护者
