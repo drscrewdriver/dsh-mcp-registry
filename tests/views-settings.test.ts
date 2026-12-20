@@ -5,9 +5,13 @@ import {
   DEFAULTS,
   SETTINGS_GROUPS,
   Settings,
+  SCARD,
+  SETTINGS_CARD_CSS,
+  SettingsCardView,
   coerce,
   diffOf,
   fieldOf,
+  injectSettingsCardCss,
   parseList,
   readSettings,
   settingFields,
@@ -287,5 +291,78 @@ describe('settings — group metadata', () => {
   it('keeps the advanced groups folded-eligible and the basic ones always visible', () => {
     expect(SETTINGS_GROUPS.filter((g) => g.advanced).map((g) => g.gk)).toEqual(['gLazy', 'gNet'])
     expect(SETTINGS_GROUPS.filter((g) => !g.advanced).map((g) => g.gk)).toEqual(['gCore'])
+  })
+})
+
+describe('settings — family card skin', () => {
+  const indexSrc = readFileSync(here + '../src/client/index.ts', 'utf8')
+
+  it('renders a card with a header, structured rows and a star slot', () => {
+    const node = SettingsCardView({ value: {}, writable: true, title: 'MCP 注册表', subtitle: 'governed registry' })
+    expect(node.props['class']).toContain(SCARD.root)
+    expect(node.props['data-card-open']).toBe('true')
+    const header = byAttr(node, 'data-action', 'card-toggle')[0]!
+    expect(text(header)).toContain('MCP 注册表')
+    expect(text(header)).toContain('governed registry')
+    expect(header.props['aria-expanded']).toBe('true')
+    // Bool fields are pill switches, not bare chips; the rest are labelled controls.
+    expect(byAttr(node, 'data-toggle', 'enabled')[0]!.props['type']).toBe('checkbox')
+    expect(byAttr(node, 'data-select', 'defaultPermissionMode')[0]!.tag).toBe('select')
+    expect(byAttr(node, 'data-number', 'probeTimeoutMs')[0]!.props['type']).toBe('number')
+    expect(byAttr(node, 'data-star-slot').length).toBe(1)
+    expect(byAttr(node, 'data-group').map((n) => String(n.props['data-group']))).toEqual(['gCore'])
+  })
+
+  it('folds the advanced groups and honours the whole-card disclosure', () => {
+    const closed = SettingsCardView({ value: {}, writable: true })
+    expect(closed.props['data-advanced']).toBe('closed')
+    expect(byAttr(closed, 'data-key', 'lazyNativeTools')).toHaveLength(0)
+    const open = SettingsCardView({ value: {}, writable: true, advancedOpen: true })
+    expect(byAttr(open, 'data-key')).toHaveLength(8)
+    const collapsed = SettingsCardView({ value: {}, writable: true, cardOpen: false })
+    expect(collapsed.props['data-card-open']).toBe('false')
+    expect(byAttr(collapsed, 'data-key')).toHaveLength(0)
+    let asked: boolean | null = null
+    const wired = SettingsCardView({ value: {}, writable: true, cardOpen: false, onToggleCard: (open) => { asked = open } })
+    ;(byAttr(wired, 'data-action', 'card-toggle')[0]!.props.onClick as () => void)()
+    expect(asked).toBe(true)
+  })
+
+  it('keeps the honest unavailable notice instead of a fake form', () => {
+    const node = SettingsCardView({ value: {}, scopeReady: false })
+    expect(byAttr(node, 'data-cfg-unavailable', 'true')).toHaveLength(1)
+    expect(text(node)).toContain('Config fields unreadable')
+    expect(byAttr(node, 'data-key')).toHaveLength(0)
+  })
+
+  it('ships its own stylesheet with host aliases and no raw colour outside a fallback', () => {
+    for (const name of Object.values(SCARD)) expect(SETTINGS_CARD_CSS).toContain('.' + name)
+    expect(SETTINGS_CARD_CSS).toContain('--dsw-alias-border-l2')
+    expect(SETTINGS_CARD_CSS).toContain('--dsw-alias-brand-primary')
+    const withoutFallbacks = SETTINGS_CARD_CSS.replace(/var\((?:[^()]|\([^()]*\))*\)/g, '')
+    expect(withoutFallbacks).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/)
+  })
+
+  it('is injected once into the card document, tagged for idempotency', () => {
+    const nodes: Array<{ attrs: Record<string, string>; textContent?: string }> = []
+    const doc = {
+      head: { appendChild(node: { attrs: Record<string, string>; textContent?: string }): void { nodes.push(node) } },
+      createElement(): { attrs: Record<string, string>; textContent?: string; setAttribute(k: string, v: string): void } {
+        return { attrs: {}, setAttribute(k, v): void { this.attrs[k] = v } }
+      },
+      querySelector(): unknown { return nodes.length > 0 ? {} : undefined },
+    }
+    injectSettingsCardCss(doc as never)
+    injectSettingsCardCss(doc as never)
+    expect(nodes).toHaveLength(1)
+    expect(nodes[0]!.attrs['data-plugin-css']).toBe('mcp-registry-settings-card')
+    expect(nodes[0]!.textContent).toBe(SETTINGS_CARD_CSS)
+  })
+
+  it('wires the card view, its stylesheet and the family star row from the client entry', () => {
+    expect(indexSrc).toContain('SettingsCardView(')
+    expect(indexSrc).toContain('injectSettingsCardCss(documentLike)')
+    expect(indexSrc).toContain('mountStarRow(documentLike)')
+    expect(indexSrc).not.toContain('render(Settings(')
   })
 })

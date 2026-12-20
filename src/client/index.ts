@@ -16,7 +16,8 @@ import { renderRow } from './seat-row.ts'
 import { installSeat } from './seat.ts'
 import { render } from './shell.ts'
 import { SCOPE_POLL_MS, resolveScope, scopeReadiness } from './scope-face.ts'
-import { Settings } from './views/settings.ts'
+import { SettingsCardView, injectSettingsCardCss } from './views/settings.ts'
+import { mountStarRow } from './star-row-copy.ts'
 
 declare function require(id: string): any
 
@@ -58,7 +59,7 @@ function configScopeLive(ctx: any): any {
 /** Per-field sync status; a failed write is shown, never swallowed. */
 const SYNC_STATUS: Record<string, { phase: 'pending' | 'failed'; error?: string }> = {}
 
-/** The config card: the vnode settings view mounted inside a React wrapper. */
+/** The config card: the self-skinned card view mounted inside a React wrapper. */
 function SettingsCard(props: any): any {
   // Both shapes reach here (see scope-face.ts): a getter (family tab, plugins
   // card — the configForms service can arm after the slot factory ran) and a
@@ -84,6 +85,7 @@ function SettingsCard(props: any): any {
   const readiness = scopeReadiness(scope, snapshot)
   const box = React.useRef(null)
   const advanced = React.useState(false)
+  const cardOpen = React.useState(true)
   const tick = React.useState(0)
   const bump = function (): void { tick[1](function (n: number): number { return n + 1 }) }
   React.useEffect(function (): void {
@@ -91,11 +93,15 @@ function SettingsCard(props: any): any {
     if (!host) return
     const documentLike = host.ownerDocument ?? (globalThis as any).document
     if (!documentLike) return
-    host.replaceChildren(render(Settings({
+    // This surface never runs createPanel's attachTheme: the card must carry
+    // its own stylesheet or every .mcr_scard_* class styles nothing.
+    injectSettingsCardCss(documentLike)
+    const tree = render(SettingsCardView({
       value: (snapshot && snapshot.value) || {},
       writable: Boolean(snapshot) && snapshot.writable === true,
       scopeReady: readiness === 'ready',
       advancedOpen: advanced[0] === true,
+      cardOpen: cardOpen[0] === true,
       status: SYNC_STATUS as any,
       onSet: function (key: string, value: unknown): void {
         if (!scope || typeof scope.set !== 'function') return
@@ -114,8 +120,15 @@ function SettingsCard(props: any): any {
         bump()
       },
       onToggleAdvanced: function (open: boolean): void { advanced[1](open) },
-    }), documentLike))
-  }, [snapshot, advanced[0], tick[0], readiness])
+      onToggleCard: function (open: boolean): void { cardOpen[1](open) },
+    }), documentLike)
+    host.replaceChildren(tree)
+    // The family cards all end with the same GitHub/star fast-lane row.
+    const starSlot = (tree as any)?.querySelector?.('[data-star-slot]')
+    if (starSlot && !starSlot.firstChild) {
+      try { starSlot.appendChild(mountStarRow(documentLike)) } catch { /* no document */ }
+    }
+  }, [snapshot, advanced[0], cardOpen[0], tick[0], readiness])
   return React.createElement('div', { ref: box })
 }
 

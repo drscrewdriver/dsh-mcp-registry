@@ -5,8 +5,8 @@
   "package": "dsh-mcp-registry",
   "baseVersion": "0.3.29",
   "from": "0.3.30",
-  "to": "0.3.95",
-  "totalSlices": 66,
+  "to": "0.3.99",
+  "totalSlices": 67,
   "versionFiles": [
     "package.json",
     "CHANGELOG.md"
@@ -817,9 +817,26 @@
         "rc": true,
         "release": true
       }
+    },
+    {
+      "index": 67,
+      "src": "src/client/scope-face.ts",
+      "mirror": "bdd/client/scope-face.feature",
+      "version": "0.3.99",
+      "rcVersion": "0.3.99-rc.1",
+      "type": "B",
+      "published": {
+        "rc": false,
+        "release": false
+      }
     }
   ],
   "versionMentions": [
     "CHANGELOG.md"
+  ],
+  "skippedVersions": [
+    "0.3.96",
+    "0.3.97",
+    "0.3.98"
   ]
 }

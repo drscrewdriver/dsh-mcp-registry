@@ -51,6 +51,7 @@ export const DICT: Record<string, { zh: string; en: string }> = {
     en: 'Config fields unreadable on this host line (no configForms) — connector management is unaffected; edit this entry\'s config in cordis.patch.yml.',
   },
   familyTitle: { zh: '起子插件设置', en: 'Plugin Family Settings' },
+  cardDesc: { zh: 'MCP 连接器与桥接工具的受治理注册表', en: 'Governed registry for MCP connectors and bridged tools' },
   gCore: { zh: '注册表与授权', en: 'Registry & authorization' },
   enabled: { zh: '总开关', en: 'Master switch' },
   enabledDesc: { zh: '关闭后 mcp_bridge_call 拒绝调用、状态工具报告禁用（注册表数据不受影响）。', en: 'Off = mcp_bridge_call refuses and the status tool reports disabled (registry data is untouched).' },

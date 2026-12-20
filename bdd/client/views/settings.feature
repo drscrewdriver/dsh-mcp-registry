@@ -5,7 +5,7 @@
 # @bdd-anchor: SettingsGroup
 # @bdd-anchor: SETTINGS_GROUPS
 # @bdd-anchor: settingFields
-# @bdd-hash: 4fed08718188
+# @bdd-hash: da1ecd5bb205
 
 Feature: client/views/settings
   作为本仓维护者

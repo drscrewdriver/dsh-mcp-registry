@@ -89,14 +89,34 @@ check('manifest 与 src 目录 1:1（顺序按发布 append，不与字典序比
     `to ${manifest.to} != 末片 ${slices[slices.length - 1].version}`,
   );
 
-  // Patch numbers must step by exactly one; no duplicate release or rc numbers.
+  // Patch numbers step by exactly one except for explicitly skipped versions
+  // (releases made outside the ladder, e.g. hotfixes); no duplicate release or rc numbers.
   const [maj, min, patch] = slices[0].version.split('.').map(Number);
+  const skipList = manifest.skippedVersions ?? [];
+  const skipped = new Set(skipList);
+  assert(skipped.size === skipList.length, 'skippedVersions 含重复版本号');
+  for (const version of skipped) {
+    const parts = version.split('.').map(Number);
+    assert(parts.length === 3 && parts.every(Number.isInteger), `skippedVersions 含非法版本号: ${version}`);
+    assert(parts[0] === maj && parts[1] === min, `skippedVersions 跨了小版本: ${version}`);
+    assert(parts[2] >= patch, `skippedVersions 早于首片版本: ${version}`);
+  }
   const seenVersion = new Set();
   const seenRc = new Set();
-  slices.forEach((slice, i) => {
+  let nextPatch = patch;
+  let consumedSkips = 0;
+  const advanceOverSkips = () => {
+    while (skipped.has(`${maj}.${min}.${nextPatch}`)) {
+      nextPatch += 1;
+      consumedSkips += 1;
+    }
+  };
+  slices.forEach((slice) => {
     const got = slice.version.split('.').map(Number);
     assert(got[0] === maj && got[1] === min, `切片 ${slice.index} 跨了小版本: ${slice.version}`);
-    assert(got[2] === patch + i, `切片 ${slice.index} 版本号不连续: 期望 ${maj}.${min}.${patch + i}，实际 ${slice.version}`);
+    advanceOverSkips();
+    assert(got[2] === nextPatch,
+      `切片 ${slice.index} 版本号不连续: 期望 ${maj}.${min}.${nextPatch}（跳过 ${[...skipped].join(', ') || '无'}），实际 ${slice.version}`);
     assert(!seenVersion.has(slice.version), `正式版号重复: ${slice.version}`);
     assert(!seenRc.has(slice.rcVersion), `rc 号重复: ${slice.rcVersion}`);
     assert(slice.rcVersion === `${slice.version}-rc.1`, `切片 ${slice.index} 的 rc 号不合规: ${slice.rcVersion}`);
@@ -105,7 +125,9 @@ check('manifest 与 src 目录 1:1（顺序按发布 append，不与字典序比
     assert(/^[ABC]$/.test(slice.type ?? ''), `切片 ${slice.index} 的 type 必须是 A/B/C: ${slice.type}`);
     assert(typeof slice.published?.rc === 'boolean' && typeof slice.published?.release === 'boolean',
       `切片 ${slice.index} 缺 published 标记`);
+    nextPatch += 1;
   });
+  assert(consumedSkips === skipped.size, `skippedVersions 必须落在切片版本区间内: ${[...skipped].join(', ')}`);
 });
 
 check('每个镜像存在且结构合法', () => {

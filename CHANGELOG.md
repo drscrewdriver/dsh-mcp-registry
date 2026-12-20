@@ -1,3 +1,14 @@
+## 0.3.99 (2026-12-20)
+
+**家族设置卡不再「寒酸」：自带样式表 + 卡片结构 + 星标快车道行。**
+
+- 原因：设置卡挂在 `dsh-family.tab` / `plugins.bundle.config`，这两个席位都在主面板之外，而唯一的样式注入 `attachTheme()` 只在 `createPanel()` 里跑；于是卡片用 `.mcr_*` 类渲染却一条规则都没有，退化成裸列表。即使面板曾被打开，老视图也只是扁平的 title/sub/chip 堆叠，不像 session-guard / thinking-levels 的卡片。
+- `src/client/views/settings.ts`：新增自包含卡片皮肤 `SettingsCardView` / `SCARD` / `SETTINGS_CARD_CSS` / `injectSettingsCardCss()` —— 卡片头（插件名 + 一句话说明 + 折叠箭头）、分组行（标题 + 说明 + 控件）、bool 用 pill switch、select 用原生下拉、num/list 用对齐输入框、高级项折叠、星标槽位；全部颜色走 `--dsw-alias-*`，深浅主题自适应。面板自己的 `Settings()` 不变，两者共用 `SETTINGS_GROUPS` / `readSettings` / `coerce`。
+- `src/client/index.ts`：`SettingsCard` 改渲染 `SettingsCardView`，在卡片文档上注入自带样式，并挂载与家族其他插件一致的 `mountStarRow`；整卡折叠状态与高级项折叠相互独立。
+- `src/client/i18n.ts`：新增 `cardDesc` 卡片副标题。
+- 回归测试：`tests/views-settings.test.ts` 新增 6 条断言（卡片结构 / 折叠 / 不可读提示 / 样式表 token / 注入幂等 / 入口接线），任一项被还原即失败；全量 61 文件 621 测试通过，typecheck / lint / build / BDD 门禁全绿。
+- 版本阶梯：`scripts/bdd-ladder.json` 登记 0.3.96–0.3.98 为 ladder 外发布（`skippedVersions`），补 `scope-face.ts` 切片；`check-bdd-anchors.mjs` 支持 skip 判定。
+
 ## 0.3.98 (2026-12-20)
 
 **修复设置卡在正常宿主上误报「配置字段此宿主线不可读」。**
