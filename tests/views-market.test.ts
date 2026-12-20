@@ -32,7 +32,7 @@ describe('marketGroups', () => {
   it('groups by category in first-seen order and counts every member', () => {
     const groups = marketGroups(BUNDLED_CATALOG)
     expect(groups.map((group) => group.category)).toEqual(['开发工具', '效率工具', '知识检索'])
-    expect(groups.map((group) => group.count)).toEqual([2, 2, 2])
+    expect(groups.map((group) => group.count)).toEqual([2, 2, 3])
     expect(groups[0]!.entries.map((entry) => entry.id)).toEqual(['filesystem', 'playwright'])
     expect(marketGroups([])).toEqual([])
   })
@@ -45,7 +45,7 @@ describe('MarketView segments and toolbar', () => {
     expect(tree.props['data-segment']).toBe('market')
     const tabs = walk(tree).filter((node) => node.props.role === 'tab')
     expect(tabs).toHaveLength(2)
-    expect(tabs.map((tab) => text(tab))).toEqual(['市场6', '已连接2'])
+    expect(tabs.map((tab) => text(tab))).toEqual(['市场7', '已连接2'])
     expect(tabs[0]!.props['aria-selected']).toBe('true')
     expect(tabs[1]!.props['aria-selected']).toBe('false')
     click(tabs[1]!)
@@ -85,10 +85,10 @@ describe('MarketView chips, groups and cards', () => {
     const all = byAction(tree, 'market-chip-all')[0]!
     const featured = byAction(tree, 'market-chip-featured')[0]!
     const dev = byAction(tree, 'market-chip-开发工具')[0]!
-    expect(all.props['data-count']).toBe('6')
+    expect(all.props['data-count']).toBe('7')
     expect(featured.props['data-count']).toBe('3')
     expect(dev.props['data-count']).toBe('2')
-    expect(text(all)).toBe('全部6')
+    expect(text(all)).toBe('全部7')
     expect(text(featured)).toBe('推荐3')
     expect(text(dev)).toBe('开发工具2')
     expect(all.props['aria-pressed']).toBe('true')

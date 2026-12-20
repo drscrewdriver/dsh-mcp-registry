@@ -215,7 +215,7 @@ describe('connector market integration', () => {
     const api = apiStub({
       status: async () => ({ connectors: [] }),
       catalog: async () => ({
-        entries: BUNDLED_CATALOG, categories: { '开发工具': 2, '效率工具': 2, '知识检索': 2 },
+        entries: BUNDLED_CATALOG, categories: { '开发工具': 2, '效率工具': 2, '知识检索': 3 },
         source: 'bundled', fetchedAt: null, error: null,
       }),
       'catalog-refresh': async () => ({
@@ -229,7 +229,7 @@ describe('connector market integration', () => {
     await settle()
     expect(api).toHaveBeenCalledWith('catalog')
     expect(byAction(panel.node, 'market-chip-all')).toHaveLength(1)
-    expect(byAction(panel.node, 'market-chip-all')[0]!.attrs['data-count']).toBe('6')
+    expect(byAction(panel.node, 'market-chip-all')[0]!.attrs['data-count']).toBe('7')
     const card = cardOf(panel, 'filesystem')
     expect(card).toBeDefined()
     expect(card!.textContent).toContain('Filesystem')
@@ -286,7 +286,7 @@ describe('connector market integration', () => {
     }]
     const api = apiStub({
       status: async () => ({ connectors: rows }),
-      catalog: async () => ({ entries: BUNDLED_CATALOG, categories: { '效率工具': 2, '开发工具': 2, '知识检索': 2 }, source: 'bundled', fetchedAt: null, error: null }),
+      catalog: async () => ({ entries: BUNDLED_CATALOG, categories: { '效率工具': 2, '开发工具': 2, '知识检索': 3 }, source: 'bundled', fetchedAt: null, error: null }),
     })
     const panel = createPanel({ api, doc, now: () => 1 })
     await panel.refresh()

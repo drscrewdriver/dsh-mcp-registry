@@ -13,11 +13,11 @@ const base = {
 }
 
 describe('BUNDLED_CATALOG', () => {
-  it('ships six validated, connectable presets (four stdio, two streamable-http)', () => {
-    expect(BUNDLED_CATALOG).toHaveLength(6)
-    expect(new Set(BUNDLED_CATALOG.map((entry) => entry.id)).size).toBe(6)
+  it('ships seven validated, connectable presets (four stdio, three streamable-http)', () => {
+    expect(BUNDLED_CATALOG).toHaveLength(7)
+    expect(new Set(BUNDLED_CATALOG.map((entry) => entry.id)).size).toBe(7)
     expect(BUNDLED_CATALOG.filter((entry) => entry.transport === 'stdio')).toHaveLength(4)
-    expect(BUNDLED_CATALOG.filter((entry) => entry.transport === 'streamable-http')).toHaveLength(2)
+    expect(BUNDLED_CATALOG.filter((entry) => entry.transport === 'streamable-http')).toHaveLength(3)
     for (const entry of BUNDLED_CATALOG) {
       expect(isConnectable(entry)).toBe(true)
       expect(entry.auth === 'none' || entry.auth === 'bearer').toBe(true)
@@ -81,13 +81,13 @@ describe('mergeCatalog', () => {
 describe('categoryCounts / listCatalog', () => {
   it('counts each category across the catalog', () => {
     const counts = categoryCounts(BUNDLED_CATALOG)
-    expect(counts).toEqual({ '开发工具': 2, '效率工具': 2, '知识检索': 2 })
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(6)
+    expect(counts).toEqual({ '开发工具': 2, '效率工具': 2, '知识检索': 3 })
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(7)
   })
 
   it('filters by category and case-insensitive query across tags and text', () => {
     expect(listCatalog(BUNDLED_CATALOG, { category: '开发工具' }).map((entry) => entry.id)).toEqual(['filesystem', 'playwright'])
-    expect(listCatalog(BUNDLED_CATALOG, { category: 'all' })).toHaveLength(6)
+    expect(listCatalog(BUNDLED_CATALOG, { category: 'all' })).toHaveLength(7)
     expect(listCatalog(BUNDLED_CATALOG, { query: 'KNOWLEDGE-GRAPH' }).map((entry) => entry.id)).toEqual(['memory'])
     expect(listCatalog(BUNDLED_CATALOG, { query: 'upstash' }).map((entry) => entry.id)).toEqual(['context7'])
     expect(listCatalog(BUNDLED_CATALOG, { query: 'no-such-match' })).toEqual([])

@@ -193,7 +193,7 @@ describe('validateCatalog i18n', () => {
 
 describe('BUNDLED_CATALOG zh coverage', () => {
   it('ships name, summary, description and tags for every bundled entry', () => {
-    expect(BUNDLED_CATALOG).toHaveLength(6)
+    expect(BUNDLED_CATALOG).toHaveLength(7)
     for (const item of BUNDLED_CATALOG) {
       const zh = item.i18n?.zh
       expect(zh, item.id).toBeDefined()
