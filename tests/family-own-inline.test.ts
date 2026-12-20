@@ -20,4 +20,12 @@ describe('mcp-registry 家族接管 own 卡内联直挂（tab-switch）', () => 
     expect(SRC).toMatch(/ownId: ID,/)
     expect(SRC).toMatch(/renderOwn: function \(\): any \{ return React\.createElement\(SettingsCard, \{ scope: configScopeLive\(ctx\) \}\)/)
   })
+
+  it('own tab 标签用 famTitle（MCP 注册表），不得复用节标题 familyTitle（起子插件设置）', () => {
+    // 2026-12-20 bug：接管注册曾写 ownLabel: t('familyTitle')，own tab 顶着节名
+    // 「起子插件设置」，设置面看起来像贴错卡。节名只许出现在 settings.section 的 label。
+    expect(SRC).toMatch(/ownLabel: t\('famTitle'\)/)
+    const claim = SRC.slice(SRC.indexOf("name: 'settings.section'"))
+    expect(claim).not.toMatch(/ownLabel: t\('familyTitle'\)/)
+  })
 })

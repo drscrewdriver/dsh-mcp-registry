@@ -182,7 +182,10 @@ function apply(ctx: any): void {
           inject: function (): any { return {
             hooks: { tabs: familyTabsHooks },
             ownId: ID,
-            ownLabel: t('familyTitle'),
+            // The OWN tab carries the plugin's tab title (famTitle, "MCP 注册表"),
+            // never the section title (familyTitle, "起子插件设置") — the section
+            // nav already says that; a tab repeating it reads as a mislabeled card.
+            ownLabel: t('famTitle'),
             renderOwn: function (): any { return React.createElement(SettingsCard, { scope: configScopeLive(ctx) }) },
           } },
           children: { 'dsh-family.tab': { kind: 'list', scope: 'root' } },
