@@ -1,3 +1,8 @@
+## 0.4.0 (2027-01-02)
+
+- **`dsh.dataDirs` 协议 v2 声明**：`package.json` 的 `dsh` 字段新增 `dsh-mcp-registry-data`（`root: "osHome"`、`path: ".dsh/mcp-registry"`、`role: "config"`），声明注册表与目录缓存（该插件路径目前硬编码 `homedir()/.dsh`，不跟随 `DSH_HOME`，故用 osHome）。仅静态元数据，不新增运行时依赖。
+- 验证：`dsh-data-dirs validate` ok（v2，1 area，0 error / 0 warning）；typecheck / lint / test / build 全绿。
+
 ## 0.3.101 (2026-12-29)
 
 **修复 0.3.100 的 `dsh-plugin.json` 版本未同步。**
