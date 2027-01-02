@@ -1,6 +1,9 @@
 # @bdd-source: src/config.ts
 # @bdd-anchor: Config
-# @bdd-hash: 62f7af7077d0
+# @bdd-anchor: resolveOpsDshHome
+# @bdd-anchor: registryRootDir
+# @bdd-anchor: catalogCachePath
+# @bdd-hash: 832940ad0c13
 
 Feature: config
   作为本仓维护者
@@ -9,7 +12,7 @@ Feature: config
 
   Scenario: 【现状】config 的导出面与锚点一致
     Given 源码文件 "src/config.ts" 存在于当前工作树
-    And 其导出面包含 `Config`
+    And 其导出面包含 `Config`、`resolveOpsDshHome`、`registryRootDir`、`catalogCachePath`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/config.feature 的锚点与源码导出一一对应
 

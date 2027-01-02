@@ -5,7 +5,7 @@
 # @bdd-anchor: ResolvedRegistryConfig
 # @bdd-anchor: resolveConfig
 # @bdd-anchor: apply
-# @bdd-hash: 0dd62fde0087
+# @bdd-hash: 36f69320c367
 
 Feature: index
   作为本仓维护者

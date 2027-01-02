@@ -1,3 +1,9 @@
+## 0.4.1 (2027-01-02)
+
+- **插件数据跟随 `DSH_HOME`**：`src/config.ts` 新增 `resolveOpsDshHome()` / `registryRootDir()` / `catalogCachePath()`；`src/index.ts` 的注册表根与 `src/market/catalog-remote.ts` 的目录缓存默认路径改用它。`DSH_HOME` 去空白后非空优先，空白/缺省回退 `~/.dsh`；新增 `tests/dsh-home.test.ts` 覆盖两种情形。
+- **`dsh.dataDirs` 升级 v3**：区域改为 `mcp-registry-data`（`root: "dshHome"`、`path: "mcp-registry"`、`role: "config"`，带凭据/日志类 `exclude`）；validator `--strict` 0 error / 0 warning。
+- BDD 镜像随 `src/config.ts`、`src/index.ts`、`src/market/catalog-remote.ts` 重新生成。
+
 ## 0.4.0 (2027-01-02)
 
 - **`dsh.dataDirs` 协议 v2 声明**：`package.json` 的 `dsh` 字段新增 `dsh-mcp-registry-data`（`root: "osHome"`、`path: ".dsh/mcp-registry"`、`role: "config"`），声明注册表与目录缓存（该插件路径目前硬编码 `homedir()/.dsh`，不跟随 `DSH_HOME`，故用 osHome）。仅静态元数据，不新增运行时依赖。

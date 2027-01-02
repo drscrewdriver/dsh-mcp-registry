@@ -3,9 +3,9 @@
  * a bundled fallback. No new dependencies: fetch is supplied by the host.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import { BUNDLED_CATALOG, mergeCatalog, validateCatalog, type CatalogEntry } from './catalog.ts'
+import { catalogCachePath } from '../config.ts'
 
 export const DEFAULT_TIMEOUT_MS = 4000
 export const DEFAULT_MAX_BYTES = 512 * 1024
@@ -54,8 +54,8 @@ interface CacheRecord {
   entries: CatalogEntry[]
 }
 
-function defaultCachePath(): string {
-  return join(homedir(), '.dsh', 'mcp-registry', 'catalog-cache.json')
+export function defaultCachePath(): string {
+  return catalogCachePath()
 }
 
 function defaultReadCacheFile(path: string): string | null {

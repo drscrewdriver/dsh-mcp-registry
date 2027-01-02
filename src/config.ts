@@ -1,4 +1,6 @@
 import z from '@deepseek-ai/schemastery'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 
 // ── 0.1.7 declarative settings ─────────────────────────────────────────────
 // The Config schema IS the settings form. Only `.volatile()` fields are
@@ -76,3 +78,22 @@ export const Config = z.object({
     .volatile()
     .default(''),
 })
+
+/**
+ * Resolve the DSH home for plugin-owned data. A non-empty, trimmed
+ * `DSH_HOME` wins; otherwise the legacy `~/.dsh` root is used.
+ */
+export function resolveOpsDshHome(env: NodeJS.ProcessEnv = process.env): string {
+  const h = (env.DSH_HOME ?? '').trim()
+  return h || join(homedir(), '.dsh')
+}
+
+/** The plugin's own data directory: `<dsh home>/mcp-registry`. */
+export function registryRootDir(env: NodeJS.ProcessEnv = process.env): string {
+  return join(resolveOpsDshHome(env), 'mcp-registry')
+}
+
+/** Default remote catalog cache, inside the registry data directory. */
+export function catalogCachePath(env: NodeJS.ProcessEnv = process.env): string {
+  return join(registryRootDir(env), 'catalog-cache.json')
+}

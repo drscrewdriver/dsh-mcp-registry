@@ -5,7 +5,7 @@
 # @bdd-anchor: RemoteCatalogResult
 # @bdd-anchor: CatalogResolveOptions
 # @bdd-anchor: ResolvedCatalog
-# @bdd-hash: f3778a7e202c
+# @bdd-hash: a66391386e9a
 
 Feature: market/catalog-remote
   作为本仓维护者

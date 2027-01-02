@@ -16,10 +16,8 @@
  * Headless/TUI hosts (no webServer) and hosts without the commands service
  * degrade to tools-only, guarded at every optional seam.
  */
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 import fs from 'node:fs'
-import { Config as ConfigSchema } from './config.ts'
+import { Config as ConfigSchema, registryRootDir } from './config.ts'
 import { RegistryStore, type StoreFileIo } from './core/store.ts'
 import { normalizePermissionMode, publicView, type PermissionMode } from './core/model.ts'
 import { normalizeAllowlist } from './core/plain-http.ts'
@@ -96,7 +94,7 @@ function clampNumber(value: unknown, min: number, max: number, fallback: number)
 }
 
 export function apply(ctx: McpRegistryContext, config: RawConfig = {}): void {
-  const rootDir = join(homedir(), '.dsh', 'mcp-registry')
+  const rootDir = registryRootDir()
   const store = new RegistryStore(realStoreIo(), { dir: rootDir })
   store.load()
 
